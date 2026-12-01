@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Брендовая палитра (из дизайн-системы приложения) */
+    --malachite: #107f8c;
+    --malachite-dark: #005861;
+    --malachite-light: #7ad4e2;
+    --emerald: #21a19a;
+    --asphalt: #7d838a;
+    --asphalt-2: #b2b8bf;
+    --asphalt-3: #d0d7dd;
+    --asphalt-4: #e4e8eb;
+    --asphalt-5: #f2f4f7;
+    --ink: #181c1d;
+    --ink-2: #5d5f5f;
+    --error: #db1237;
+    --bg-app: #f6fafb;
+
+    --background: 0 0% 100%;
+    --foreground: 190 11% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 190 11% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 190 11% 10%;
+    --primary: 186 79% 31%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 200 20% 96%;
+    --secondary-foreground: 186 79% 31%;
+    --muted: 200 20% 96%;
+    --muted-foreground: 210 5% 51%;
+    --accent: 176 66% 38%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 348 85% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 200 13% 90%;
+    --input: 200 13% 90%;
+    --ring: 186 79% 31%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: "SB Sans Text", "Gilroy", -apple-system, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    background: var(--asphalt-5);
+    color: var(--ink);
+    font-feature-settings: "tnum" on, "lnum" on;
+  }
+}
+
+/* Шрифты: при наличии файлов положите OTF в public/fonts — подключатся автоматически */
+@font-face {
+  font-family: "SB Sans Text";
+  src: url("/fonts/sbsans_text.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SB Sans Text";
+  src: url("/fonts/sbsans_text_medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SB Sans Text";
+  src: url("/fonts/sbsans_text_semi_bold.otf") format("opentype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SB Sans Display";
+  src: url("/fonts/sbsans_display_semi_bold.otf") format("opentype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@layer utilities {
+  .font-display {
+    font-family: "SB Sans Display", "SB Sans Text", "Gilroy", -apple-system,
+      "Segoe UI", Roboto, sans-serif;
+  }
+  .text-malachite { color: var(--malachite); }
+  .bg-malachite { background-color: var(--malachite); }
+  .bg-malachite-dark { background-color: var(--malachite-dark); }
+  .bg-emerald-brand { background-color: var(--emerald); }
+  .text-asphalt { color: var(--asphalt); }
+  .bg-asphalt-5 { background-color: var(--asphalt-5); }
+  .bg-app { background-color: var(--bg-app); }
+  .text-ink { color: var(--ink); }
+  .text-ink-2 { color: var(--ink-2); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* Анимации переходов экранов (150–250 мс, как в мобильном приложении) */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.screen-in { animation: screen-in 0.2s ease-out; }
+.sheet-up { animation: sheet-up 0.22s ease-out; }
+.fade-in { animation: fade-in 0.15s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-in, .sheet-up, .fade-in { animation: none; }
+}
