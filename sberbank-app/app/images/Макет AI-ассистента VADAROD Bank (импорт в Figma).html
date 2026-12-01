@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#150810; --bg2:#1e0c17; --card:#241019; --line:rgba(255,255,255,.09);
+    --accent:#f20f46; --accent-dim:rgba(242,15,70,.16);
+    --txt:#f6eef2; --muted:#a98d99; --ok:#34d17b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Golos Text',sans-serif;}
+  body{background:#0b0408;display:flex;gap:60px;padding:60px;flex-wrap:wrap;}
+  .screen{width:390px;height:844px;background:linear-gradient(160deg,var(--bg2) 0%,var(--bg) 55%,#100509 100%);
+    border-radius:54px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+    box-shadow:0 40px 100px rgba(0,0,0,.7), inset 0 0 0 2px #000;}
+  /* световые шлейфы как на сайте */
+  .streak{position:absolute;left:-20%;width:140%;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,rgba(242,15,70,.0) 10%,rgba(242,15,70,.85) 50%,rgba(242,15,70,0) 90%,transparent);
+    filter:blur(1px);transform:rotate(-6deg);pointer-events:none;}
+  .status{display:flex;justify-content:space-between;align-items:center;padding:22px 32px 0;font-size:15px;font-weight:600;color:var(--txt);}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;}
+  .iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--txt);font-size:18px;background:rgba(255,255,255,.03);}
+  .brand{position:absolute;left:50%;transform:translateX(-50%);font-family:'Unbounded';font-weight:700;font-size:13px;letter-spacing:.14em;color:var(--txt);text-transform:uppercase;}
+  .brand b{color:var(--accent);}
+  .content{flex:1;display:flex;flex-direction:column;padding:10px 22px 0;position:relative;z-index:2;overflow:hidden;}
+  .label{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .inputbar{display:flex;align-items:center;gap:10px;margin:0 18px 26px;padding:8px 8px 8px 20px;background:#1c0d15;border:1px solid var(--line);border-radius:30px;position:relative;z-index:3;}
+  .inputbar .ph{flex:1;color:var(--muted);font-size:15px;}
+  .send{width:42px;height:42px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;box-shadow:0 6px 20px rgba(242,15,70,.45);}
+  .ghostbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px;}
+  /* welcome */
+  .hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;}
+  .mark{width:64px;height:64px;}
+  h1{font-family:'Unbounded';font-weight:700;font-size:26px;line-height:1.25;color:var(--txt);text-transform:uppercase;}
+  h1 i{font-style:normal;color:var(--accent);}
+  .sub{color:var(--muted);font-size:15px;line-height:1.5;max-width:280px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 8px;margin-bottom:14px;}
+  .chip{border:1px solid var(--line);border-radius:20px;padding:9px 14px;font-size:13px;color:var(--txt);background:rgba(255,255,255,.03);}
+  /* chat */
+  .msg{max-width:82%;padding:13px 16px;border-radius:20px;font-size:15px;line-height:1.45;margin-bottom:6px;}
+  .msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:6px;box-shadow:0 8px 24px rgba(242,15,70,.3);}
+  .msg.agent{align-self:flex-start;background:var(--card);border:1px solid var(--line);color:var(--txt);border-bottom-left-radius:6px;}
+  .who{display:flex;gap:8px;align-items:center;margin:14px 0 8px;}
+  .who .dot{width:26px;height:26px;border-radius:50%;background:var(--accent-dim);border:1px solid rgba(242,15,70,.5);display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .who span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .steps{border:1px solid var(--line);border-radius:16px;padding:8px 16px;background:rgba(255,255,255,.02);margin-bottom:10px;width:100%;}
+  .step{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13.5px;color:var(--txt);}
+  .step .n{font-family:'Unbounded';font-size:10px;color:var(--accent);border:1px solid rgba(242,15,70,.5);border-radius:12px;padding:3px 8px;margin-top:1px;white-space:nowrap;}
+  .step small{display:block;color:var(--muted);font-size:12px;margin-top:2px;}
+  .step .done{color:var(--ok);margin-left:auto;font-size:13px;}
+  .datacard{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:linear-gradient(140deg,#2a0f1e,#1a0a13);width:100%;margin-bottom:10px;}
+  .datacard .big{font-family:'Unbounded';font-weight:700;font-size:30px;color:var(--txt);margin:6px 0 2px;}
+  .datacard .big small{font-size:15px;color:var(--muted);font-family:'Golos Text';font-weight:500;}
+  .datacard .delta{font-size:13px;color:var(--ok);font-weight:600;}
+  /* payment card */
+  .paycard{border:1px solid rgba(242,15,70,.45);border-radius:22px;background:linear-gradient(150deg,#2c0f1e 0%,#1c0a12 100%);padding:20px;width:100%;box-shadow:0 20px 60px rgba(242,15,70,.12);}
+  .paycard .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .tag{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700;border:1px solid rgba(242,15,70,.5);padding:5px 10px;border-radius:12px;}
+  .row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;}
+  .row:first-of-type{border-top:none;}
+  .row .k{color:var(--muted);}
+  .row .v{font-weight:600;color:var(--txt);text-align:right;}
+  .row .v.big{font-family:'Unbounded';font-size:19px;}
+  .actions{display:flex;gap:10px;margin-top:16px;}
+  .btn{flex:1;padding:15px 0;border-radius:26px;font-size:15px;font-weight:700;text-align:center;letter-spacing:.02em;}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 10px 30px rgba(242,15,70,.4);}
+  .btn.ghost{border:1px solid var(--line);color:var(--txt);background:transparent;}
+  .note{font-size:12px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5;}
+  .okbadge{width:58px;height:58px;border-radius:50%;background:rgba(52,209,123,.12);border:1px solid rgba(52,209,123,.5);color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px;}
+  .divider{height:1px;background:var(--line);margin:12px 0;}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН 1: ПРИВЕТСТВИЕ -->
+<div class="screen" id="s1">
+  <div class="streak" style="top:120px;"></div>
+  <div class="streak" style="top:640px;opacity:.5"></div>
+  <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+  <div class="nav">
+    <div class="iconbtn">☰</div>
+    <div class="brand">VADAROD <b>BANK AI</b></div>
+    <div class="iconbtn">◡</div>
+  </div>
+  <div class="content">
+    <div class="hero">
+      <svg class="mark" viewBox="0 0 64 64"><g stroke="#f20f46" stroke-width="5" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="58"/><line x1="6" y1="32" x2="58" y2="32"/><line x1="13" y1="13" x2="51" y2="51"/><line x1="51" y1="13" x2="13" y2="51"/><line x1="22" y1="8" x2="42" y2="56"/><line x1="42" y1="8" x2="22" y2="56"/></g></svg>
+      <h1>Чем помочь<br/>с <i>бизнесом</i>?</h1>
+      <p class="sub">Спросите про баланс, выписку или попросите перевести деньги контрагенту — я выполню цепочку действий и объясню результат.</p>
+    </div>
+    <div class="chips">
+      <div class="chip">Остаток на счёте</div>
+      <div class="chip">Выписка за ноябрь</div>
+      <div class="chip">Перевод контрагенту</div>
+    </div>
+  </div>
+  <div class="inputbar">
+    <span class="ph">Сообщение агенту…</span>
+    <div class="ghostbtn">＋</div>
+    <div class="send">↑</div>
+  </div>
+</div>
+
+<!-- ЭКРАН 2: ДИАЛОГ + ЦЕПОЧКА ДЕЙСТВИЙ -->
+<div class="screen" id="s2">
+  <div class="streak" style="top:100px;opacity:.35"></div>
+  <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+  <div class="nav">
+    <div class="iconbtn">☰</div>
+    <div class="brand">VADAROD <b>BANK AI</b></div>
+    <div class="iconbtn">◡</div>
+  </div>
+  <div class="content">
+    <div class="msg user">Какой у меня остаток и что я потратил за неделю?</div>
+    <div class="who"><div class="dot">✳</div><span>AI-агент · цепочка действий</span></div>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><div>Запрос баланса<small>GET /balance → мок-API банка</small></div><span class="done">✓</span></div>
+      <div class="step"><span class="n">02</span><div>Получение выписки<small>GET /transactions?period=7d</small></div><span class="done">✓</span></div>
+      <div class="step"><span class="n">03</span><div>Группировка трат по категориям<small>анализ результата моделью</small></div><span class="done">✓</span></div>
+    </div>
+    <div class="datacard">
+      <span class="label">Остаток на счёте</span>
+      <div class="big">255 500 <small>BYN</small></div>
+      <div class="delta">▲ +12 300 BYN за неделю</div>
+      <div class="divider"></div>
+      <div class="row"><span class="k">Поставщики</span><span class="v">− 8 400 BYN</span></div>
+      <div class="row"><span class="k">Налоги и сборы</span><span class="v">− 2 150 BYN</span></div>
+      <div class="row"><span class="k">Прочее</span><span class="v">− 1 950 BYN</span></div>
+    </div>
+    <div class="msg agent">Трат за неделю на 12 500 BYN меньше поступлений. Нужна детализация?</div>
+  </div>
+  <div class="inputbar">
+    <span class="ph">Сообщение агенту…</span>
+    <div class="ghostbtn">＋</div>
+    <div class="send">↑</div>
+  </div>
+</div>
+
+<!-- ЭКРАН 3: ПОДТВЕРЖДЕНИЕ ПЛАТЕЖА -->
+<div class="screen" id="s3">
+  <div class="streak" style="top:560px;opacity:.5"></div>
+  <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+  <div class="nav">
+    <div class="iconbtn">☰</div>
+    <div class="brand">VADAROD <b>BANK AI</b></div>
+    <div class="iconbtn">◡</div>
+  </div>
+  <div class="content">
+    <div class="msg user">Переведи 15 000 ООО Ромашка за ноябрьскую поставку</div>
+    <div class="who"><div class="dot">✳</div><span>AI-агент · ждёт подтверждения</span></div>
+    <div class="msg agent">Нашёл контрагента «ООО Ромашка» в справочнике. Платёж подготовлен, но <b>не исполнен</b> — проверьте реквизиты:</div>
+    <div class="paycard">
+      <div class="head"><span class="tag">Черновик платежа</span><span class="label">#Д-0417</span></div>
+      <div class="row"><span class="k">Получатель</span><span class="v">ООО «Ромашка»</span></div>
+      <div class="row"><span class="k">УНП</span><span class="v">191 234 567</span></div>
+      <div class="row"><span class="k">Назначение</span><span class="v">Оплата поставки, ноябрь</span></div>
+      <div class="row"><span class="k">Комиссия</span><span class="v">0 BYN</span></div>
+      <div class="row"><span class="k">Сумма</span><span class="v big">15 000 BYN</span></div>
+      <div class="actions">
+        <div class="btn primary">Подтвердить</div>
+        <div class="btn ghost">Отменить</div>
+      </div>
+      <p class="note">До подтверждения деньги остаются на счёте.<br/>Действие записывается в журнал агента.</p>
+    </div>
+  </div>
+  <div class="inputbar" style="opacity:.5">
+    <span class="ph">Ожидание решения…</span>
+    <div class="ghostbtn">＋</div>
+    <div class="send">↑</div>
+  </div>
+</div>
+
+<!-- ЭКРАН 4: РЕЗУЛЬТАТ -->
+<div class="screen" id="s4">
+  <div class="streak" style="top:130px;opacity:.4"></div>
+  <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+  <div class="nav">
+    <div class="iconbtn">☰</div>
+    <div class="brand">VADAROD <b>BANK AI</b></div>
+    <div class="iconbtn">◡</div>
+  </div>
+  <div class="content">
+    <div style="text-align:center;margin:26px 0 6px;">
+      <div class="okbadge">✓</div>
+      <div class="label" style="color:var(--ok);">Платёж проведён</div>
+    </div>
+    <div class="paycard" style="border-color:var(--line);box-shadow:none;">
+      <div class="row"><span class="k">Получатель</span><span class="v">ООО «Ромашка»</span></div>
+      <div class="row"><span class="k">Сумма</span><span class="v big">15 000 BYN</span></div>
+      <div class="row"><span class="k">Время</span><span class="v">1 дек 2026, 9:41</span></div>
+      <div class="row"><span class="k">Статус</span><span class="v" style="color:var(--ok)">Исполнен · POST /payments</span></div>
+    </div>
+    <div class="datacard">
+      <span class="label">Новый остаток</span>
+      <div class="big">240 500 <small>BYN</small></div>
+      <div class="delta" style="color:var(--accent);">▼ −15 000 BYN после платежа</div>
+    </div>
+    <div class="msg agent">Перевёл 15 000 BYN ООО «Ромашка» после вашего подтверждения. Остаток на счёте: 240 500 BYN. Чек сохранён в документах (GET /documents).</div>
+  </div>
+  <div class="inputbar">
+    <span class="ph">Сообщение агенту…</span>
+    <div class="ghostbtn">＋</div>
+    <div class="send">↑</div>
+  </div>
+</div>
+
+</body>
+</html>

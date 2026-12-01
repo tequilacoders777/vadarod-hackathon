@@ -26,7 +26,8 @@ export interface Service {
 }
 
 export const company = {
-  name: 'ООО «Альфа Трейд»',
+  name: 'ИП «Демо Индивидуальный»',
+  holder: "Цебрук Дмитрий",
   unp: "193456789",
   manager: "Екатерина В.",
 };
@@ -66,6 +67,26 @@ export const currencySymbol: Record<string, string> = {
   RUB: "₽",
 };
 
+export interface Operation {
+  id: string;
+  date: string;
+  counterparty: string;
+  purpose: string;
+  amount: number; // + поступление, − списание
+  currency: "BYN" | "USD" | "EUR" | "RUB";
+}
+
+export const operations: Operation[] = [
+  { id: "o1", date: "02.12.2026", counterparty: "ОАО «Монолит»", purpose: "Оплата по счёту № 118", amount: 12300, currency: "BYN" },
+  { id: "o2", date: "02.12.2026", counterparty: "ООО «БелСтройМонтаж»", purpose: "Оплата поставки материалов", amount: -4250, currency: "BYN" },
+  { id: "o3", date: "01.12.2026", counterparty: "ИМНС по Советскому району", purpose: "Налог на прибыль", amount: -1912.75, currency: "BYN" },
+  { id: "o4", date: "01.12.2026", counterparty: "ЧУП «Логистик Плюс»", purpose: "Транспортные услуги", amount: -740, currency: "BYN" },
+  { id: "o5", date: "28.11.2026", counterparty: "ОАО «Хороший Контрагент»", purpose: "Оплата поставки", amount: -1535, currency: "BYN" },
+  { id: "o6", date: "28.11.2026", counterparty: "Shenzhen Trade Co., Ltd", purpose: "Валютный платёж по контракту", amount: -5600, currency: "USD" },
+  { id: "o7", date: "27.11.2026", counterparty: "ИП Цебрук Д. А.", purpose: "Личный доход ИП", amount: 800, currency: "BYN" },
+  { id: "o8", date: "26.11.2026", counterparty: "Белтелеком", purpose: "ЕРИП · связь", amount: -89.9, currency: "BYN" },
+];
+
 export const documents: DocItem[] = [
   { id: "d1", type: "Платёжное поручение", date: "01.12.2026", counterparty: "ООО «БелСтройМонтаж»", amount: 4250.0, currency: "BYN", status: "Исполнен" },
   { id: "d2", type: "Зарплатная ведомость", date: "01.12.2026", counterparty: "18 сотрудников", amount: 28740.3, currency: "BYN", status: "На подпись" },
@@ -76,34 +97,68 @@ export const documents: DocItem[] = [
   { id: "d7", type: "Заявка на депозит", date: "24.11.2026", counterparty: "Открытие депозита 3,5%", amount: 50000.0, currency: "BYN", status: "Черновик" },
 ];
 
-export const createDocTypes = [
-  { id: "payment", title: "Платёжное поручение", subtitle: "Платежи в BYN по Беларуси", icon: "file" },
-  { id: "currency", title: "Валютный платёж", subtitle: "Платежи в иностранной валюте", icon: "globe" },
-  { id: "rus", title: "Платёж в РФ", subtitle: "Переводы в российские банки", icon: "flag" },
-  { id: "salary", title: "Зарплатная ведомость", subtitle: "Выплата заработной платы", icon: "users" },
-  { id: "erip", title: "ЕРИП", subtitle: "Оплата услуг через ЕРИП", icon: "tree" },
-  { id: "deposit", title: "Заявка на депозит", subtitle: "Размещение свободных средств", icon: "percent" },
-  { id: "inkass", title: "Инкассация", subtitle: "Заявка на инкассацию наличных", icon: "vault" },
-  { id: "arbitrary", title: "Произвольный документ", subtitle: "Свободная форма обращения", icon: "edit" },
+export interface PaymentItem {
+  id: string;
+  title: string;
+  sub?: string;
+  icon: string;
+  to: "payment" | "erip";
+}
+
+export const paymentRub: PaymentItem[][] = [
+  [
+    { id: "rb", title: "Внутри РБ", sub: "В белорусских рублях", icon: "briefcase", to: "payment" },
+    { id: "own", title: "Между своими счетами", icon: "repeat", to: "payment" },
+    { id: "instant", title: "Мгновенный платёж", sub: "24/7", icon: "zap", to: "payment" },
+    { id: "erip", title: "ЕРИП", sub: "Оплата госпошлины", icon: "erip", to: "erip" },
+  ],
+  [
+    { id: "salary", title: "Зарплата", sub: "Выплаты физическим лицам", icon: "monitor", to: "payment" },
+    { id: "ip", title: "Личный доход ИП", icon: "income", to: "payment" },
+  ],
+  [
+    { id: "card", title: "Перевод на карту", sub: "Для владельцев корпокарт", icon: "card", to: "payment" },
+  ],
 ];
 
-export const services: Service[] = [
-  { id: "tariffs", title: "Пакеты услуг", subtitle: "Тарифы для бизнеса", icon: "package" },
-  { id: "deposit", title: "Депозиты", subtitle: "от 3,2% годовых", icon: "percent" },
-  { id: "credit", title: "Кредиты", subtitle: "OneClick-кредит онлайн", icon: "credit" },
-  { id: "acquiring", title: "Эквайринг", subtitle: "Торговый и интернет-эквайринг", icon: "terminal" },
-  { id: "cards", title: "Бизнес-карты", subtitle: "Выпуск и управление картами", icon: "card" },
-  { id: "erip", title: "ЕРИП", subtitle: "Платежи по дереву услуг", icon: "tree" },
-  { id: "account", title: "Резервирование счёта", subtitle: "Открытие счёта онлайн", icon: "plus" },
-  { id: "salary", title: "Зарплатный проект", subtitle: "Подключение и ведомости", icon: "users" },
-  { id: "ip", title: "Регистрация ИП", subtitle: "Открыть ИП дистанционно", icon: "briefcase" },
+export const paymentFx: PaymentItem[][] = [
+  [
+    { id: "swift", title: "За пределы РБ", sub: "Платёж в иностранной валюте", icon: "globe", to: "payment" },
+    { id: "rf", title: "Платёж в РФ", sub: "В российских рублях", icon: "flag", to: "payment" },
+  ],
+  [
+    { id: "convert", title: "Конвертация валют", sub: "Обмен между своими счетами", icon: "repeat", to: "payment" },
+  ],
+];
+
+export const productFinance = [
+  { id: "deposits", title: "Депозиты", emoji: "🐷" },
+  { id: "credits", title: "Кредиты", emoji: "💰" },
+  { id: "cards", title: "Карты", emoji: "💳" },
+  { id: "request", title: "Заявка на продукт", emoji: "✈️" },
+];
+
+export const productService = [
+  { id: "new-acc", title: "Новый счёт", emoji: "🌱" },
+  { id: "packages", title: "Пакеты услуг", emoji: "🛍️" },
+  { id: "cert", title: "Выдача справки", emoji: "📋" },
+];
+
+export const productBusiness = [
+  { id: "credit-limit", title: "Кредитные возможности", sub: "Узнайте доступный кредитный лимит", emoji: "📈", badge: "Новый" },
+  { id: "kyc", title: "Проверка контрагента", sub: "Проверяйте, а не рискуйте", emoji: "🔍", badge: "Хит" },
+  { id: "salary", title: "Зарплатный проект", sub: "Зачисляйте зарплату на выгодных условиях", emoji: "🧲" },
+  { id: "acquiring", title: "Эквайринг", sub: "Решение для приёма платежей", emoji: "💳", badge: "Хит" },
+  { id: "inkass", title: "Самоинкассация", sub: "Пополняйте наличными в банкоматах без ожидания", emoji: "🏧" },
+  { id: "bittax", title: "BitTax", sub: "Сервис по автоматическому бухгалтерскому учёту", emoji: "🧮", badge: "Новый" },
+  { id: "insales", title: "Платформа inSales", sub: "Интернет-магазин без программистов", emoji: "🛒" },
 ];
 
 export const banners = [
-  { id: "b1", title: "Пакеты услуг", text: "Выгодные тарифы для вашего бизнеса", cta: "Подобрать" },
-  { id: "b2", title: "Депозиты", text: "До 3,5% годовых в BYN", cta: "Открыть" },
-  { id: "b3", title: "Кредиты", text: "Решение по заявке за 1 день", cta: "Оформить" },
-  { id: "b4", title: "Резервирование счёта", text: "Номер счёта за 5 минут", cta: "Начать" },
+  { id: "b1", title: "Узнать кредитные возможности", emoji: "💰", cls: "from-[#0e7a8c] to-[#09505a] text-white" },
+  { id: "b2", title: "Депозиты", emoji: "🐷", cls: "from-[#67d4de] to-[#1d9a94] text-white" },
+  { id: "b3", title: "Пакет услуг", emoji: "🛍️", cls: "from-[#c4b5fd] to-[#f0c0e8] text-[#181c1d]" },
+  { id: "b4", title: "Реферальная программа", emoji: "🤝", cls: "from-[#7ad4e2] to-[#4f46a8] text-white" },
 ];
 
 export const chatMessages = [

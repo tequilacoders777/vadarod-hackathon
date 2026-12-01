@@ -3,6 +3,7 @@ export type Screen =
   | { name: "docs" }
   | { name: "create" }
   | { name: "products" }
+  | { name: "agent" }
   | { name: "more" }
   | { name: "account"; id?: string }
   | { name: "statement" }

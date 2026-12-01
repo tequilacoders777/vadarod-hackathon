@@ -3,6 +3,7 @@ import { BottomNav, type TabId } from "./components/BottomNav";
 import { Splash, LoginScreen } from "./screens/Auth";
 import { MainScreen } from "./screens/Main";
 import { DocumentsScreen, CreateScreen, ProductsScreen } from "./screens/Tabs";
+import { AgentScreen } from "./screens/Agent";
 import { MoreScreen } from "./screens/More";
 import {
   AccountScreen,
@@ -25,7 +26,7 @@ const tabOf = (s: Screen): TabId =>
   s.name === "docs" ? "docs"
   : s.name === "create" || s.name === "payment" || s.name === "erip" ? "create"
   : s.name === "products" ? "products"
-  : s.name === "more" || s.name === "settings" || s.name === "rates" ? "more"
+  : s.name === "agent" ? "agent"
   : "main";
 
 export default function App() {
@@ -69,6 +70,7 @@ export default function App() {
       case "docs": return <DocumentsScreen go={go} />;
       case "create": return <CreateScreen go={go} />;
       case "products": return <ProductsScreen go={go} />;
+      case "agent": return <AgentScreen />;
       case "more": return <MoreScreen go={go} onLogout={logout} />;
       case "account": return <AccountScreen id={s.id} go={history.length ? back : go} />;
       case "statement": return <StatementScreen go={history.length ? back : go} />;

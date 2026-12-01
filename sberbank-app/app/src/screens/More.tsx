@@ -42,7 +42,7 @@ export function MoreScreen({
   return (
     <div className="flex h-full flex-col bg-app">
       <header className="shrink-0 bg-white px-4 pb-3 pt-3">
-        <h1 className="font-display text-[20px] font-semibold text-[#181c1d]">Еще</h1>
+        <h1 className="font-display text-[20px] font-semibold text-[#181c1d]">Информация</h1>
       </header>
       <div className="flex-1 overflow-y-auto no-scrollbar">
         <div className="flex items-center gap-3 bg-white px-4 py-4">

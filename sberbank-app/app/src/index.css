@@ -116,6 +116,68 @@
 .sheet-up { animation: sheet-up 0.22s ease-out; }
 .fade-in { animation: fade-in 0.15s ease-out; }
 
+/* Переливающийся фон главного экрана (мятно-бирюзовый aurora) */
+@keyframes aurora-flow {
+  0% {
+    background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 0;
+  }
+  50% {
+    background-position: 35% 25%, 65% 35%, 70% 75%, 25% 70%, 0 0;
+  }
+  100% {
+    background-position: 65% 45%, 35% 65%, 30% 55%, 60% 35%, 0 0;
+  }
+}
+.bg-aurora {
+  background-color: #a9ead9;
+  background-image:
+    radial-gradient(58% 48% at 18% 12%, rgba(94, 234, 212, 0.95), transparent 72%),
+    radial-gradient(52% 46% at 85% 8%, rgba(196, 181, 253, 0.7), transparent 72%),
+    radial-gradient(62% 56% at 78% 78%, rgba(125, 211, 252, 0.8), transparent 72%),
+    radial-gradient(58% 52% at 15% 88%, rgba(110, 231, 183, 0.9), transparent 72%),
+    linear-gradient(165deg, #adf0da 0%, #9fe6e0 45%, #cfe2f7 100%);
+  background-size: 170% 170%, 170% 170%, 170% 170%, 170% 170%, 100% 100%;
+  animation: aurora-flow 18s ease-in-out infinite alternate;
+}
+
+/* Мягкий пастельный фон внутренних экранов */
+.bg-aurora-soft {
+  background:
+    radial-gradient(75% 42% at 88% 0%, rgba(196, 181, 253, 0.4), transparent 72%),
+    radial-gradient(75% 42% at 8% 6%, rgba(125, 211, 252, 0.4), transparent 72%),
+    radial-gradient(60% 35% at 50% 100%, rgba(167, 243, 208, 0.35), transparent 75%),
+    linear-gradient(180deg, #edf3fb 0%, #f3f0fa 55%, #ecf8f4 100%);
+}
+
+/* Градиентные продуктовые плитки: глубина и блик */
+.tile-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 70% at 88% 0%, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(60% 50% at 0% 100%, rgba(255, 255, 255, 0.28), transparent 65%);
+  pointer-events: none;
+}
+.tile-sheen::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  pointer-events: none;
+}
+
+/* Плавающая «дышащая» подсветка внутри стеклянных секций */
+@keyframes soft-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -4%, 0) scale(1.06); }
+}
+.soft-float { animation: soft-float 12s ease-in-out infinite alternate; }
+
 @media (prefers-reduced-motion: reduce) {
   .screen-in, .sheet-up, .fade-in { animation: none; }
+  .bg-aurora, .soft-float { animation: none; }
 }
