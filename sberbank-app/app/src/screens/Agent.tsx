@@ -97,7 +97,6 @@ export function AgentScreen() {
   const [input, setInput] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [events, setEvents] = useState<unknown[] | null>(null),
     [showClearConfirm, setShowClearConfirm] = useState(false);
   
   const end = useRef<HTMLDivElement>(null),
@@ -321,23 +320,6 @@ export function AgentScreen() {
           >
             {error}
           </p>
-        )}
-        <button
-          className="my-3 text-[14px] text-[#107f8c]"
-          onClick={async () => {
-            try {
-              setEvents(await bank.audit());
-            } catch (e) {
-              setError(e instanceof Error ? e.message : "Журнал недоступен.");
-            }
-          }}
-        >
-          Журнал действий
-        </button>
-        {events && (
-          <pre className="whitespace-pre-wrap break-words text-[14px]">
-            {JSON.stringify(events, null, 2)}
-          </pre>
         )}
         <div ref={end} />
       </div>
