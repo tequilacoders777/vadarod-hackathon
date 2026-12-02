@@ -1,11 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { classify, defaultModel } from "./openrouter.ts";
 import { localGate, validatePlan } from "./policy.ts";
+import { allowedOrigins } from "./cors.ts";
 const env = (key: string) => Deno.env.get(key);
 Deno.serve(async (req: Request) => {
-  const allowed = (env("ALLOWED_ORIGINS") || "http://localhost:3000")
-    .split(",")
-    .map((s) => s.trim());
+  const allowed = allowedOrigins(env("ALLOWED_ORIGINS"));
   const origin = req.headers.get("origin") || "";
   const headers = {
     "Content-Type": "application/json",

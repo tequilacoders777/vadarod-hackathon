@@ -21,7 +21,7 @@ import type { Screen } from "../types";
 type OpFilter = "Все" | "Поступления" | "Списания";
 
 export function MainScreen({ go }: { go: (s: Screen) => void }) {
-  const { accounts, operations, profile } = useSnapshot();
+  const { accounts, operations, documents, profile } = useSnapshot();
   const clientName = profile?.name ?? company.name;
   const [activeAccount, setActiveAccount] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -201,7 +201,7 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
                   На подпись
                 </span>
                 <span className="block text-[11.5px] text-[#5f8b8d]">
-                  Новых: 36
+                  Новых: {documents.filter(d => d.status === "На подпись").length}
                 </span>
               </span>
             </button>
@@ -222,7 +222,7 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
                   Переписка
                 </span>
                 <span className="block text-[11.5px] text-[#6f7fa8]">
-                  Новых: 239
+                  Учебная поддержка
                 </span>
               </span>
             </button>

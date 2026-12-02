@@ -1,21 +1,17 @@
 # Current deployment checkpoint
 
 Project: `ldnzybbqbsoholaajuct` (Hackaton / vadarod-hackathon).
+Frontend: https://vadarod-hackathon-pi.vercel.app/
 
-- Existing core schema inspected: 3 provided profiles, 3 provided accounts, 41 transfers, 7 planned payments, synthetic profiles only.
-- Existing bank data, balances, vault and banking functions preserved.
-- Supplemental application adapter deployed. Source: `adapters/existing-bank.sql`.
-- `finpilot` Edge Function deployed from the source modules via the deterministic bundle helper.
-- Server validates bearer tokens via `auth.getUser`; legacy-secret-only gateway verification is disabled.
-- Anonymous demo sessions enabled.
-- Live authenticated dashboard returned HTTP 200, one isolated account, 28 historical operations and source balance 18450.75 BYN.
-- Model setting and allowed frontend origins configured.
-- Active OpenRouter key configured in this project's Secrets. Real classification and database responses verified; no private key is stored in Git.
-- GitHub Connector installed for this repository only, with the owner's approval. Write access verified.
-- Live backend checks passed: balance through OpenRouter, exact recipient search, repeat rent with forecast, concurrent confirmation with one debit, new 100 BYN draft, cancellation.
-- Frontend publication and browser verification are pending for this source snapshot.
-- `adapters/profile.sql` adds the visitor profile (name, UNP, phone from `core.persons`) to `core.web_snapshot`. Apply it in the project SQL editor so the interface shows the database profile; until applied, the frontend falls back to the static demo identity.
-- `adapters/repair-finpilot-api.sql` restores the repo-tested `public.finpilot_api`: the live copy diverged and stopped returning the synthetic source operations to new visitors (fresh sessions see 0 operations; search/repeat answer "nothing found"). Apply it in the SQL editor, then `adapters/profile.sql`.
+- Database remains on the provided Supabase project. Original synthetic bank records and source balance were preserved.
+- `restore_demo_history_and_profile` migration restores source history and the visitor profile while retaining the live audit, explanation, expiry and confirmation implementation. Replay source: `adapters/restore-demo-history.sql`. Earlier `repair-finpilot-api.sql` and `profile.sql` are historical alternatives; do not apply them over this version.
+- New anonymous visitors receive an isolated account, source balance 18450.75 BYN and 28 historical operations. Planned-payment forecasts use the visitor's schedule or the supplied synthetic schedule when the visitor has none.
+- Edge Function `finpilot` version 16 deployed from source modules. Both published frontend origins are explicitly allowed. `ALLOWED_ORIGINS` may add extra origins. Foreign origins return 403; unauthenticated requests return 401.
+- Server validates every bearer token via `auth.getUser`. Browser roles cannot execute `public.finpilot_api`; only the server role can. RLS stays enabled.
+- OpenRouter uses `openai/gpt-4.1-mini`. The active model key remains in server Secrets; no private key is in source control or the browser bundle.
+- Frontend validates complete dashboard data before opening banking screens and handles direct or enveloped snapshots. Backend replies are displayed intact; source references no longer erase search results.
+- Local checks: 30 passing tests, Edge TypeScript check and production build.
+- Live checks from the Vercel origin: 12 passing groups using real Supabase, PostgreSQL and OpenRouter. Includes search, rent repeat and forecast, exactly-once concurrent approval, 100 BYN draft, cancellation, explanation, audit and visitor isolation. Details: `live-validation.json`.
+- Payments remain synthetic; no real bank transfer is performed.
 
 Dashboard: https://supabase.com/dashboard/project/ldnzybbqbsoholaajuct/functions/finpilot/details
-Secrets: https://supabase.com/dashboard/project/ldnzybbqbsoholaajuct/functions/secrets

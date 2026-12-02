@@ -59,26 +59,6 @@ function isGibberish(text: string): boolean {
   return false;
 }
 
-// Очистка ответа от технических секций
-function cleanResponse(text: string): string {
-  let cleaned = text;
-  
-  // Убираем секции "Источники и расчет", "Sources", "Calculation"
-  const sectionsToRemove = [
-    /[\s\S]*?(?:источники? и расчет|sources? and calculation|расчет|источники?)[:\s][\s\S]*/i,
-    /[\s\S]*?(?:technical details|execution trace|system info)[:\s][\s\S]*/i,
-  ];
-  
-  for (const pattern of sectionsToRemove) {
-    const match = cleaned.match(pattern);
-    if (match) {
-      cleaned = cleaned.replace(match[0], "");
-    }
-  }
-  
-  return cleaned.trim();
-}
-
 function loadChatHistory(): Msg[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -149,9 +129,7 @@ export function AgentScreen() {
     
     try {
       const r = await bank.chat(text.trim());
-      // Очищаем ответ от технических секций
-      const cleanedReply = cleanResponse(r.reply);
-      push("agent", cleanedReply, r);
+      push("agent", r.reply, r);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Сервис недоступен.");
     } finally {
@@ -168,8 +146,7 @@ export function AgentScreen() {
     
     try {
       const r = await bank.decide(bank.pending.id, action);
-      const cleanedReply = cleanResponse(r.reply);
-      push("agent", cleanedReply, r);
+      push("agent", r.reply, r);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Не удалось получить статус.");
     } finally {

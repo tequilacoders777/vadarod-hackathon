@@ -1,0 +1,22 @@
+{
+  "project": "ldnzybbqbsoholaajuct",
+  "tested_at": "2026-12-02T14:47:24.822985+00:00",
+  "model": "openai/gpt-4.1-mini",
+  "transport": "live Supabase Edge Function and OpenRouter",
+  "passed": [
+    "Persistent authenticated dashboard",
+    "Real OpenRouter classification and balance from PostgreSQL",
+    "Search exact recipient",
+    "Repeat rent, forecast, no debit before consent",
+    "Concurrent approval debits exactly once",
+    "New payment grounded in user amount and purpose",
+    "Cancel without debit",
+    "Explanation from recorded decision",
+    "Clarification instead of guessing recipient",
+    "Scope and confirmation gate",
+    "Persisted audit",
+    "Separate visitor account isolation"
+  ],
+  "count": 12,
+  "synthetic_only": true
+}
