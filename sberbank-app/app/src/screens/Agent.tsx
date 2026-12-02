@@ -25,40 +25,6 @@ const suggestions = [
   "Какой баланс?",
 ];
 
-// Проверка на бессмысленный текст (набор случайных букв)
-function isGibberish(text: string): boolean {
-  const cleanText = text.toLowerCase().trim();
-  
-  // Если текст слишком короткий (менее 2 букв) - считаем бессмысленным
-  if (cleanText.length < 2) return true;
-  
-  // Проверяем наличие гласных букв (русских и английских)
-  const vowels = /[аеёиоуыэюяaeiouy]/i;
-  const hasVowels = vowels.test(cleanText);
-  
-  // Если нет гласных - это набор согласных (бессмыслица)
-  if (!hasVowels) return true;
-  
-  // Проверяем соотношение согласных к общему количеству букв
-  const letters = cleanText.replace(/[^a-zа-яё]/gi, "");
-  const consonants = letters.replace(/[аеёиоуыэюяaeiouy]/gi, "");
-  
-  if (letters.length > 0) {
-    const consonantRatio = consonants.length / letters.length;
-    // Если более 80% согласных - вероятно бессмыслица
-    if (consonantRatio > 0.8) return true;
-  }
-  
-  // Проверяем, есть ли осмысленные слова (минимум 2 буквы подряд)
-  const words = cleanText.split(/\s+/);
-  const meaningfulWords = words.filter(w => w.length >= 2 && /[аеёиоуыэюяaeiouy]/i.test(w));
-  
-  // Если нет осмысленных слов - бессмыслица
-  if (meaningfulWords.length === 0) return true;
-  
-  return false;
-}
-
 function loadChatHistory(): Msg[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -111,14 +77,6 @@ export function AgentScreen() {
   
   const send = async (text: string) => {
     if (!text.trim() || lock.current) return;
-    
-    // Проверка на бессмысленный ввод
-    if (isGibberish(text)) {
-      push("me", text.trim());
-      push("agent", "Уточните, пожалуйста, назначение платежа. Я могу помочь с поиском операций, подготовкой платежей и проверкой баланса.");
-      setInput("");
-      return;
-    }
     
     lock.current = true;
     setBusy(true);
