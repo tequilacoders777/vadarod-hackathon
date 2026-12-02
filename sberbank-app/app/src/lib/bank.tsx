@@ -103,9 +103,9 @@ export function BankProvider({ children }: { children: ReactNode }) {
     return reply;
   };
   const refresh = async () => {
-    const data = (await request("dashboard")) as unknown as Snapshot;
-    setSnapshot(data);
-    setPending(data.pending || null);
+    const data = await request("dashboard");
+    apply(data);
+    setPending((data as Partial<Snapshot>).pending || null);
   };
   return (
     <Context.Provider
