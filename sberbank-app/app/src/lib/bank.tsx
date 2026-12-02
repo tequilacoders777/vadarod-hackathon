@@ -4,7 +4,13 @@ import type { Account, Operation, DocItem } from "../data/mock";
 import { publicSupabase } from "./public-config";
 const projectUrl=import.meta.env.VITE_SUPABASE_URL||publicSupabase.url;
 const publishableKey=import.meta.env.VITE_SUPABASE_ANON_KEY||publicSupabase.publishableKey;
+export interface Profile {
+  name: string;
+  unp: string | null;
+  phone: string | null;
+}
 export interface Snapshot {
+  profile?: Profile | null;
   accounts: Account[];
   operations: Operation[];
   documents: DocItem[];

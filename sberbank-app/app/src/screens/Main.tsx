@@ -21,7 +21,8 @@ import type { Screen } from "../types";
 type OpFilter = "Все" | "Поступления" | "Списания";
 
 export function MainScreen({ go }: { go: (s: Screen) => void }) {
-  const { accounts, operations } = useSnapshot();
+  const { accounts, operations, profile } = useSnapshot();
+  const clientName = profile?.name ?? company.name;
   const [activeAccount, setActiveAccount] = useState(0);
   const [copied, setCopied] = useState(false);
   const [opFilter, setOpFilter] = useState<OpFilter>("Все");
@@ -70,10 +71,10 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl py-1 text-left active:opacity-70"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/70 font-display text-[16px] font-semibold text-[#0e7a6f] shadow-sm backdrop-blur">
-              Б
+              {clientName.trim().charAt(0).toUpperCase()}
             </span>
             <span className="truncate font-display text-[15px] font-semibold uppercase tracking-wide text-[#181c1d]">
-              {company.name}
+              {clientName}
             </span>
             <ChevronDown size={16} className="shrink-0 text-[#5d5f5f]" />
           </button>
@@ -112,7 +113,7 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
                 {a.type} счёт · {a.currency}
               </div>
               <div className="mt-0.5 text-[14px] text-[#3f4448]">
-                {company.holder}
+                {clientName}
               </div>
               <button
                 onClick={copyNumber}

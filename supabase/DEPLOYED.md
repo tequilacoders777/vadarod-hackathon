@@ -14,6 +14,8 @@ Project: `ldnzybbqbsoholaajuct` (Hackaton / vadarod-hackathon).
 - GitHub Connector installed for this repository only, with the owner's approval. Write access verified.
 - Live backend checks passed: balance through OpenRouter, exact recipient search, repeat rent with forecast, concurrent confirmation with one debit, new 100 BYN draft, cancellation.
 - Frontend publication and browser verification are pending for this source snapshot.
+- `adapters/profile.sql` adds the visitor profile (name, UNP, phone from `core.persons`) to `core.web_snapshot`. Apply it in the project SQL editor so the interface shows the database profile; until applied, the frontend falls back to the static demo identity.
+- `adapters/repair-finpilot-api.sql` restores the repo-tested `public.finpilot_api`: the live copy diverged and stopped returning the synthetic source operations to new visitors (fresh sessions see 0 operations; search/repeat answer "nothing found"). Apply it in the SQL editor, then `adapters/profile.sql`.
 
 Dashboard: https://supabase.com/dashboard/project/ldnzybbqbsoholaajuct/functions/finpilot/details
 Secrets: https://supabase.com/dashboard/project/ldnzybbqbsoholaajuct/functions/secrets

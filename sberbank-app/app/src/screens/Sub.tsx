@@ -20,12 +20,12 @@ export function AccountScreen({
   id?: string;
   go: (s: Screen) => void;
 }) {
-  const { accounts } = useSnapshot();
+  const { accounts, profile } = useSnapshot();
   const acc = accounts.find((a) => a.id === id) ?? accounts[0];
   const [copied, setCopied] = useState(false);
   const rows = [
-    ["Наименование клиента", company.name],
-    ["УНП", company.unp],
+    ["Наименование клиента", profile?.name ?? company.name],
+    ["УНП", profile ? (profile.unp ?? "—") : company.unp],
     ["Номер счёта", acc.number],
     ["Валюта счета", acc.currency],
     ["БИК банка", "AKBBBY2X"],
@@ -476,6 +476,7 @@ export function RestrictionsScreen({ go }: { go: (s: Screen) => void }) {
 
 /* ---------- Профиль ---------- */
 export function ProfileScreen({ go }: { go: (s: Screen) => void }) {
+  const { profile } = useSnapshot();
   return (
     <div className="flex h-full flex-col bg-app screen-in">
       <PageHeader
@@ -484,8 +485,8 @@ export function ProfileScreen({ go }: { go: (s: Screen) => void }) {
       />
       <div className="flex-1 overflow-y-auto no-scrollbar bg-white">
         {[
-          ["Наименование организации", company.name],
-          ["УНП", company.unp],
+          ["Наименование организации", profile?.name ?? company.name],
+          ["УНП", profile ? (profile.unp ?? "—") : company.unp],
           ["Пакет услуг", "Бизнес-старт"],
           ["Клиент-менеджер", company.manager],
           ["Статус счёта", "Активен"],

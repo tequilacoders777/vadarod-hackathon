@@ -1,0 +1,27 @@
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+const root=new URL('../../../',import.meta.url);
+const db=new PGlite();
+await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');
+let initial=await readFile(new URL('supabase/migrations/202612020001_bank_core.sql',root),'utf8');
+initial=initial.replace("('local','private_contour','external_api')","('local','private_contour')");
+await db.exec(initial);
+const source=await readFile(new URL('bd/script2bank_core.sql',root),'utf8');
+await db.exec(source.slice(source.indexOf('-- ---- Демо-сценарий из ТЗ:'),source.indexOf('-- Права на то, что создано выше')));
+// provided-project path: existing-bank adapter, then repair + profile on top
+await db.exec(await readFile(new URL('supabase/adapters/existing-bank.sql',root),'utf8'));
+await db.exec(await readFile(new URL('supabase/adapters/repair-finpilot-api.sql',root),'utf8'));
+await db.exec(await readFile(new URL('supabase/adapters/profile.sql',root),'utf8'));
+const id='12345678-1234-4234-8234-123456789abc';
+await db.query('INSERT INTO auth.users VALUES($1)',[id]);
+const call = async (a,d={}) => (await db.query('SELECT public.finpilot_api($1,$2,$3) AS r',[id,a,JSON.stringify(d)])).rows[0].r;
+const dash=await call('dashboard');
+console.log('profile:', JSON.stringify(dash.profile), '| ops:', dash.operations.length, '| balance:', dash.accounts[0].balance);
+if (!dash.profile?.name || dash.operations.length===0) throw new Error('broken snapshot');
+const r=await call('apply_plan',{message:'Повтори последний платёж за аренду',plan:{intent:'repeat_forecast',peer:'аренда',amount:null,purpose:null},model:'test'});
+console.log('repeat:', r.status, '|', r.reply.slice(0,120));
+if (r.status!=='draft') throw new Error('repeat broken');
+const g=await call('apply_plan',{message:'фышщвофы',plan:{intent:'clarify',peer:'',amount:null,purpose:null},model:'test'});
+console.log('gibberish:', g.status, '|', g.reply.slice(0,120));
+await db.close();
+console.log('ADAPTERS OK');

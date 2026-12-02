@@ -69,6 +69,19 @@ export function validatePlan(
     !!context.intent &&
     context.intent === p.intent &&
     !/найди|повтори|повторить|переведи|платеж|баланс|прогноз/.test(raw);
+  // Random text or messages without any banking cue must never reach payment logic.
+  const bankingCue =
+    /плат|перевед|оплат|найд|баланс|прогноз|аренд|постав|сч[её]т|остат|деньг|хватит|повтор|выписк|получател|контрагент/i.test(
+      message,
+    );
+  if (
+    !bankingCue &&
+    !sameTask &&
+    ["search", "repeat", "repeat_forecast", "payment", "forecast"].includes(
+      p.intent,
+    )
+  )
+    return { intent: "clarify", peer: "", amount: null, purpose: null };
   const grounded = { ...p };
   const inherited = sameTask && peer === normalized(context.peer || "");
   const alias =
