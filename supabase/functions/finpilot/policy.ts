@@ -49,7 +49,7 @@ export function validatePlan(
 ): Plan {
   if (!value || typeof value !== "object")
     throw new Error("INVALID_MODEL_PLAN");
-  const p = value as Plan;
+  const p = { ...(value as Plan) };
   if (
     !intents.includes(p.intent) ||
     typeof p.peer !== "string" ||
@@ -63,12 +63,23 @@ export function validatePlan(
     )
   )
     throw new Error("INVALID_MODEL_PLAN");
-  const raw = normalized(message),
-    peer = normalized(p.peer);
-  const sameTask =
-    !!context.intent &&
-    context.intent === p.intent &&
-    !/найди|повтори|повторить|переведи|платеж|баланс|прогноз/.test(raw);
+  const raw = normalized(message);
+  const purposeAnswer = message.match(/^(?:назначение(?:\s+плат[её]жа)?\s*[:—-]?\s*|плат[её]ж\s+предназначен\s+для\s+)(.+)$/i)?.[1]?.trim() || (/^(?:оплата|закупка|покупка|для)\s/i.test(message.trim()) ? message.trim() : undefined);
+  const amountAnswer = message.trim().match(/^(?:сумма\s*[:—-]?\s*)?(\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d{1,2})?)\s*(?:BYN|Br|р\.?|руб(?:лей|ля|ль|ли)?)?[.! ]*$/i)?.[1];
+  const newTask = /(?:^|\s)(?:найди|покажи|повтори|повторить|переведи|перевести|отправь|создай|подготовь|новый|другой|теперь|баланс|прогноз)(?:\s|[,.!?]|$)/i.test(raw);
+  const paymentAnswer = !!purposeAnswer || !!amountAnswer || /^(?:оплата|закупка|покупка|для)\s/i.test(raw) || /^(?:\d[).]\s*)?(?:ооо|одо|зао|оао|чуп)\s/i.test(raw);
+  const sameTask = !!context.intent && !newTask && (
+    context.intent === "payment" ? paymentAnswer : context.intent === p.intent
+  );
+  if (sameTask && context.intent === "payment") {
+    p.intent = "payment";
+    if (!p.peer) p.peer = context.peer || "";
+    if (purposeAnswer) p.purpose = purposeAnswer;
+    if (amountAnswer) p.amount = amountAnswer;
+    if ((purposeAnswer || !/\d/.test(message)) && !p.amount) p.amount = context.amount || null;
+    if (!p.purpose) p.purpose = context.purpose || null;
+  }
+  const peer = normalized(p.peer);
   // Random text or messages without any banking cue must never reach payment logic.
   const bankingCue =
     /плат|перевед|оплат|найд|баланс|прогноз|аренд|постав|сч[её]т|остат|деньг|хватит|повтор|выписк|получател|контрагент/i.test(
@@ -98,17 +109,19 @@ export function validatePlan(
   if (p.intent === "payment") {
     const proposed = p.amount === null ? null : minorAmount(p.amount);
     const numbers = [...message.matchAll(/(?<![-−–—\d])\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d{1,2})?/g)].map(m=>minorAmount(m[0]));
-    const explicit = [...message.matchAll(/(?<![-−–—\d])(\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d{1,2})?)\s*(?:BYN|Br|руб(?:лей|ля|ль|ли)?)(?![a-zа-я])/gi)]
+    const explicit = [...message.matchAll(/(?<![-−–—\d])(\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d{1,2})?)\s*(?:BYN|Br|р\.?|руб(?:лей|ля|ль|ли)?)(?![a-zа-я])/gi)]
       .map(m=>({text:m[1].replace(/[ \u00a0\u202f]/g,"").replace(",","."),minor:minorAmount(m[1])}));
     const unique = new Set(explicit.map(x=>x.minor));
     const invalid = /минус|[-−–—]\s*\d|\d[.,]\d{3,}|usd|eur|rub|доллар|евро|российск/i.test(message);
     if (invalid || unique.size>1) grounded.amount=null;
+    else if (sameTask && purposeAnswer && context.amount && minorAmount(context.amount)) grounded.amount=context.amount;
     else if (explicit.length && explicit[0].minor!==null) {
       // Exact user-supplied currency amounts outrank the model's formatting or omission.
       grounded.amount=proposed===explicit[0].minor?p.amount:explicit[0].text;
     } else {
       const inheritedAmount=sameTask && context.amount!=null && minorAmount(context.amount)===proposed;
       if(proposed===null||(!numbers.includes(proposed)&&!inheritedAmount))grounded.amount=null;
+      if (sameTask && !/\d/.test(message) && context.amount && minorAmount(context.amount)) grounded.amount=context.amount;
     }
   }
   if (

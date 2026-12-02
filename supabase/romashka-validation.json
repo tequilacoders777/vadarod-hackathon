@@ -1,0 +1,14 @@
+{
+  "project": "ldnzybbqbsoholaajuct",
+  "tested_at": "2026-12-02T15:36:29.299290+00:00",
+  "passed": [
+    "Initial payment stores Romashka and 100 rubles while asking only for purpose",
+    "Purpose-only follow-up completes the same draft without losing fields",
+    "Approved synthetic payment is saved in database history and documents",
+    "Amount-only answer keeps stored recipient and purpose",
+    "Cancellation preserves the balance",
+    "Numbered fields and 100р from the screenshot produce a correct draft"
+  ],
+  "count": 6,
+  "synthetic_only": true
+}

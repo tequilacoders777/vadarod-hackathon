@@ -118,3 +118,35 @@ await test("Credit limit, rate limit and truncated output are explicit failures"
     /INVALID_MODEL_PLAN/,
   );
 });
+
+await test("Rubles abbreviations in the screenshot keep the exact BYN amount", () => {
+ for (const text of ['Переведи 100 р ООО «Ромашка»', 'Переведи 100р ООО «Ромашка»', 'Переведи 100 р. ООО «Ромашка»']) {
+  const r=validatePlan(p({peer:'Ромашка',amount:null,purpose:null}),text);
+  assert.equal(r.amount,'100'); assert.equal(r.peer,'Ромашка');
+ }
+});
+await test("A purpose answer completes a persisted payment even when the model asks to clarify", () => {
+ const context=p({peer:'Ромашка',purpose:null});
+ const r=validatePlan(p({intent:'clarify',peer:'',amount:null,purpose:null}), 'Платеж предназначен для закупки материалов', context);
+ assert.equal(r.intent,'payment'); assert.equal(r.peer,'Ромашка'); assert.equal(r.amount,'100'); assert.equal(r.purpose,'закупки материалов');
+});
+await test("A bare amount answer retains the stored recipient and purpose", () => {
+ const context=p({peer:'Ромашка',amount:null,purpose:'оплата услуг'});
+ const r=validatePlan(p({intent:'clarify',peer:'',amount:null,purpose:null}),'100 рублей',context);
+ assert.equal(r.intent,'payment'); assert.equal(r.peer,'Ромашка'); assert.equal(r.amount,'100'); assert.equal(r.purpose,'оплата услуг');
+});
+await test("A new payment request cannot reuse the previous recipient or purpose", () => {
+ const r=validatePlan(p({peer:'Бета',amount:null,purpose:null}),'Переведи Бета 200 р',p({peer:'Ромашка',purpose:'Закупка'}));
+ assert.equal(r.peer,'Бета'); assert.equal(r.amount,'200'); assert.equal(r.purpose,null);
+});
+await test("Random text does not complete an unfinished payment",()=>{
+ const r=validatePlan(p({intent:'clarify',peer:'',amount:null,purpose:null}),'привет',p());
+ assert.equal(r.intent,'clarify'); assert.equal(r.amount,null); assert.equal(r.peer,'');
+});
+
+await test("An invoice number inside a purpose answer does not erase the payment amount",()=>{
+ const r=validatePlan(p({intent:'clarify',peer:'',amount:null,purpose:null}),'Назначение: оплата материалов по счёту №42',p({peer:'Ромашка',purpose:null}));
+ assert.equal(r.amount,'100'); assert.equal(r.peer,'Ромашка'); assert.equal(r.purpose,'оплата материалов по счёту №42');
+ const confused=validatePlan(p({peer:'Ромашка',amount:'42',purpose:'оплата материалов по счёту №42'}),'Назначение: оплата материалов по счёту №42',p({peer:'Ромашка',purpose:null}));
+ assert.equal(confused.amount,'100');
+});
