@@ -124,6 +124,9 @@ async function request(
 interface BankState {
   snapshot: Snapshot | null;
   pending: Draft | null;
+  isInitialized: boolean;
+  isLoading: boolean;
+  error: string | null;
   setPending: (draft: Draft | null) => void;
   connect: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -134,7 +137,11 @@ interface BankState {
 const Context = createContext<BankState | null>(null);
 export function BankProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
-    [pending, setPending] = useState<Draft | null>(null);
+    [pending, setPending] = useState<Draft | null>(null),
+    [isInitialized, setIsInitialized] = useState(false),
+    [isLoading, setIsLoading] = useState(false),
+    [error, setError] = useState<string | null>(null);
+
   const apply = (reply: BankReply & Partial<Snapshot>) => {
     // Для apply_plan/decision: snapshot обёрнут в поле reply.snapshot
     if (reply.snapshot) {
@@ -146,16 +153,32 @@ export function BankProvider({ children }: { children: ReactNode }) {
     }
     return reply;
   };
+
   const refresh = async () => {
-    const data = await request("dashboard");
-    apply(data);
-    setPending((data as Partial<Snapshot>).pending || null);
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await request("dashboard");
+      apply(data);
+      setPending((data as Partial<Snapshot>).pending || null);
+      setIsInitialized(true);
+    } catch (e) {
+      const errorMsg = e instanceof Error ? e.message : "Не удалось подключиться";
+      setError(errorMsg);
+      throw e;
+    } finally {
+      setIsLoading(false);
+    }
   };
+
   return (
     <Context.Provider
       value={{
         snapshot,
         pending,
+        isInitialized,
+        isLoading,
+        error,
         setPending,
         connect: refresh,
         refresh,
@@ -185,7 +208,10 @@ export function useBank() {
   return ctx;
 }
 export function useSnapshot() {
-  const { snapshot } = useBank();
+  const { snapshot, isInitialized } = useBank();
+  if (!isInitialized) {
+    throw new Error("Bank session is initializing... Please wait.");
+  }
   if (!snapshot) throw new Error("Bank session is not initialized");
   return snapshot;
 }

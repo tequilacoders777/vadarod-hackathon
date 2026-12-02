@@ -53,9 +53,8 @@ function Application() {
       await bank.connect();
       setPhase("app");
     } catch (e) {
-      setConnectionError(
-        e instanceof Error ? e.message : "Не удалось подключиться.",
-      );
+      const msg = e instanceof Error ? e.message : "Не удалось подключиться.";
+      setConnectionError(msg);
     } finally {
       setConnecting(false);
     }
@@ -133,6 +132,52 @@ function Application() {
     }
   };
 
+  // Loading state during connection
+  if (bank.isLoading) {
+    return (
+      <div className="mx-auto flex min-h-dvh max-w-[430px] flex-col items-center justify-center bg-white px-6 text-center">
+        <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[#107f8c] border-t-transparent" />
+        <h2 className="mb-2 font-display text-[18px] font-semibold text-[#181c1d]">
+          Подключение к банку...
+        </h2>
+        <p className="text-[14px] text-[#7d838a]">
+          Открываем демо-счёт
+        </p>
+      </div>
+    );
+  }
+
+  // Error state
+  if (connectionError || bank.error) {
+    return (
+      <div className="mx-auto flex min-h-dvh max-w-[430px] flex-col items-center justify-center bg-white px-6 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#fdeaed]">
+          <svg className="h-8 w-8 text-[#db1237]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h2 className="mb-2 font-display text-[18px] font-semibold text-[#181c1d]">
+          Не удалось подключиться
+        </h2>
+        <p className="mb-4 text-[14px] text-[#7d838a]">
+          Проверьте подключение и настройки сервера
+        </p>
+        <p className="mb-6 max-w-xs rounded-xl bg-[#fdeaed] p-3 text-[13px] text-[#db1237]">
+          {connectionError || bank.error}
+        </p>
+        <button
+          onClick={async () => {
+            setConnectionError("");
+            await login();
+          }}
+          className="rounded-xl bg-[#107f8c] px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#0d6670]"
+        >
+          Попробовать снова
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-[430px] flex-col bg-white shadow-[0_0_40px_rgba(24,28,29,0.08)]">
       {phase === "splash" && (
@@ -149,39 +194,10 @@ function Application() {
           />
         </div>
       )}
-      {phase === "app" && bank.snapshot && (
+      {phase === "app" && bank.isInitialized && bank.snapshot && (
         <div className="flex h-dvh flex-col">
           <div className="min-h-0 flex-1">{renderScreen(screen)}</div>
           <BottomNav active={tabOf(screen)} onChange={goTab} />
-        </div>
-      )}
-      {phase === "app" && !bank.snapshot && (
-        <div className="flex h-dvh flex-col items-center justify-center px-6 text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#fdeaed]">
-            <svg className="h-8 w-8 text-[#db1237]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <h2 className="mb-2 font-display text-[18px] font-semibold text-[#181c1d]">
-            Не удалось подключиться
-          </h2>
-          <p className="mb-4 text-[14px] text-[#7d838a]">
-            Проверьте подключение к интернету и настройки сервера
-          </p>
-          {connectionError && (
-            <p className="mb-4 rounded-xl bg-[#fdeaed] p-3 text-[13px] text-[#db1237]">
-              {connectionError}
-            </p>
-          )}
-          <button
-            onClick={() => {
-              setPhase("auth");
-              setConnectionError("");
-            }}
-            className="rounded-xl bg-[#107f8c] px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#0d6670]"
-          >
-            Попробовать снова
-          </button>
         </div>
       )}
     </div>
