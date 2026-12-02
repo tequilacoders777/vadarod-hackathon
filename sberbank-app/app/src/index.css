@@ -55,32 +55,6 @@
   }
 }
 
-/* Шрифты: при наличии файлов положите OTF в public/fonts — подключатся автоматически */
-@font-face {
-  font-family: "SB Sans Text";
-  src: url("/fonts/sbsans_text.otf") format("opentype");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "SB Sans Text";
-  src: url("/fonts/sbsans_text_medium.otf") format("opentype");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "SB Sans Text";
-  src: url("/fonts/sbsans_text_semi_bold.otf") format("opentype");
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "SB Sans Display";
-  src: url("/fonts/sbsans_display_semi_bold.otf") format("opentype");
-  font-weight: 600;
-  font-display: swap;
-}
-
 @layer utilities {
   .font-display {
     font-family: "SB Sans Display", "SB Sans Text", "Gilroy", -apple-system,

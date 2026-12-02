@@ -133,7 +133,7 @@ function Application() {
   };
 
   // Loading state during connection
-  if (bank.isLoading) {
+  if (bank.isLoading && !bank.snapshot) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-[430px] flex-col items-center justify-center bg-white px-6 text-center">
         <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[#107f8c] border-t-transparent" />
@@ -148,7 +148,7 @@ function Application() {
   }
 
   // Error state
-  if (connectionError || bank.error) {
+  if (connectionError || (!bank.snapshot && bank.error)) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-[430px] flex-col items-center justify-center bg-white px-6 text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#fdeaed]">
@@ -185,7 +185,7 @@ function Application() {
           <Splash />
         </div>
       )}
-      {phase === "auth" && (
+      {(phase === "auth" || (phase === "app" && !bank.snapshot)) && (
         <div className="flex min-h-dvh flex-col">
           <LoginScreen
             onLogin={login}

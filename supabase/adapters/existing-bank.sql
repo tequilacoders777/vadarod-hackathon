@@ -63,9 +63,6 @@ $$;
 CREATE FUNCTION core.fmt_money(n numeric) RETURNS text
 LANGUAGE sql IMMUTABLE SET search_path=core,pg_temp AS $$ SELECT replace(to_char(n,'FM999999990D00'),'.',',') $$;
 
-CREATE FUNCTION core.fmt_money(n numeric) RETURNS text
-LANGUAGE sql IMMUTABLE SET search_path=core,pg_temp AS $$ SELECT replace(to_char(n,'FM999999990D00'),'.',',') $$;
-
 CREATE FUNCTION public.finpilot_api(p_user uuid,p_action text,p_data jsonb DEFAULT '{}') RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=core,pg_temp AS $$
 DECLARE w core.web_users; p uuid; aid uuid; sid uuid; cp core.counterparties; ca core.counterparty_accounts;

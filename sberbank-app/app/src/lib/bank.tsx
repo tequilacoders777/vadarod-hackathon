@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Account, Operation, DocItem } from "../data/mock";
+import { readSnapshot } from "./snapshot";
 import { publicSupabase } from "./public-config";
 const projectUrl=import.meta.env.VITE_SUPABASE_URL||publicSupabase.url;
 const publishableKey=import.meta.env.VITE_SUPABASE_ANON_KEY||publicSupabase.publishableKey;
@@ -63,63 +64,23 @@ async function request(
   action: string,
   data: Record<string, unknown> = {},
 ): Promise<BankReply & Partial<Snapshot>> {
-  console.log('[Bank] Request:', { action, data, projectUrl, hasKey: !!publishableKey });
-  
   const sb = getClient();
-  
-  try {
-    console.log('[Bank] Getting session...');
-    const {
-      data: { session },
-      error: sessionError,
-    } = await sb.auth.getSession();
-    
-    if (sessionError) {
-      console.error('[Bank] Session error:', sessionError);
-      throw new Error("Ошибка сессии: " + sessionError.message);
-    }
-    
-    console.log('[Bank] Session:', session ? 'exists' : 'null');
-    
-    if (!session) {
-      console.log('[Bank] Signing in anonymously...');
-      const { data: authData, error: authError } = await sb.auth.signInAnonymously();
-      
-      if (authError) {
-        console.error('[Bank] Anonymous auth error:', authError);
-        throw new Error(
-          "Не удалось открыть демо-сеанс: " + authError.message,
-        );
-      }
-      
-      console.log('[Bank] Anonymous auth success:', authData?.user?.id);
-    }
-    
-    console.log('[Bank] Calling Edge Function finpilot...');
-    const { data: result, error: fnError } = await sb.functions.invoke("finpilot", {
-      body: { action, ...data },
-    });
-    
-    if (fnError) {
-      console.error('[Bank] Edge Function error:', fnError);
-      throw new Error(
-        "Edge Function ошибка: " + fnError.message,
-      );
-    }
-    
-    if (result?.error) {
-      console.error('[Bank] Result error:', result.error);
-      throw new Error(
-        result.reply || "Backend вернул ошибку: " + result.error,
-      );
-    }
-    
-    console.log('[Bank] Success:', result?.status);
-    return result;
-  } catch (e) {
-    console.error('[Bank] Request failed:', e);
-    throw e;
+  const { data: { session }, error: sessionError } = await sb.auth.getSession();
+  if (sessionError) throw new Error("Не удалось восстановить демо-сеанс. Повторите вход.");
+  if (!session) {
+    const { error } = await sb.auth.signInAnonymously();
+    if (error) throw new Error("Не удалось открыть демо-сеанс. Повторите попытку.");
   }
+  const { data: result, error } = await sb.functions.invoke("finpilot", {
+    body: { action, ...data },
+  });
+  if (error || result?.error) {
+    throw new Error(result?.reply || "Не удалось получить ответ сервера. Проверьте соединение и повторите попытку.");
+  }
+  if (!result || typeof result !== "object") {
+    throw new Error("Сервер вернул неполный ответ. Повторите подключение.");
+  }
+  return result;
 }
 interface BankState {
   snapshot: Snapshot | null;
@@ -143,14 +104,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
     [error, setError] = useState<string | null>(null);
 
   const apply = (reply: BankReply & Partial<Snapshot>) => {
-    // Для apply_plan/decision: snapshot обёрнут в поле reply.snapshot
-    if (reply.snapshot) {
-      setSnapshot(reply.snapshot);
-    }
-    // Для dashboard: RPC возвращает snapshot как корневой объект (accounts, profile...)
-    else if ((reply as Partial<Snapshot>).accounts) {
-      setSnapshot(reply as unknown as Snapshot);
-    }
+    if (reply.snapshot) setSnapshot(readSnapshot(reply.snapshot));
     return reply;
   };
 
@@ -159,8 +113,9 @@ export function BankProvider({ children }: { children: ReactNode }) {
     setError(null);
     try {
       const data = await request("dashboard");
-      apply(data);
-      setPending((data as Partial<Snapshot>).pending || null);
+      const next = readSnapshot(data);
+      setSnapshot(next);
+      setPending(next.pending || null);
       setIsInitialized(true);
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : "Не удалось подключиться";
