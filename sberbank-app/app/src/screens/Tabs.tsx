@@ -19,14 +19,7 @@ import {
   ArrowUpRight,
   ChevronRight,
 } from "lucide-react";
-import {
-  paymentRub,
-  paymentFx,
-  productFinance,
-  productService,
-  productBusiness,
-  type PaymentItem,
-} from "../data/mock";
+import type { PaymentItem } from "../data/mock";
 import { formatMoney } from "../lib/format";
 import { StatusBadge } from "../components/ui-kit";
 import type { Screen } from "../types";
@@ -167,6 +160,7 @@ function PaymentRow({
 }
 
 export function CreateScreen({ go }: { go: (s: Screen) => void }) {
+  const { catalog: { paymentRub, paymentFx } } = useSnapshot();
   const [tab, setTab] = useState<"rub" | "fx">("rub");
   const groups = tab === "rub" ? paymentRub : paymentFx;
 
@@ -353,6 +347,7 @@ function ProductTile({
 }
 
 export function ProductsScreen({ go }: { go: (s: Screen) => void }) {
+  const { catalog: { productFinance, productService, productBusiness } } = useSnapshot();
   return (
     <div className="bg-aurora-soft relative flex h-full flex-col overflow-hidden">
       {/* Световые пятна — объединяют весь экран в одну композицию */}

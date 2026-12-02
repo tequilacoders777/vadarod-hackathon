@@ -9,8 +9,11 @@ export interface Profile {
   name: string;
   unp: string | null;
   phone: string | null;
+  holder?: string;
+  manager?: string;
 }
 export interface Snapshot {
+  catalog: typeof import("../data/mock");
   profile?: Profile | null;
   accounts: Account[];
   operations: Operation[];
@@ -27,6 +30,8 @@ export interface Draft {
   currency: string;
   purpose: string;
   expires_at: string;
+  source_account?: string;
+  source_iban?: string;
 }
 export interface BankReply {
   status: string;

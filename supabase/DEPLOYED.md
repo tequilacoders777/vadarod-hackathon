@@ -19,3 +19,9 @@ Dashboard: https://supabase.com/dashboard/project/ldnzybbqbsoholaajuct/functions
 - `adapters/demo-romashka.sql` adds the synthetic supplier ООО «Ромашка» and one masked account, without changing existing counterparties or creating fictitious executed transfers.
 - Payment clarification preserves validated fields across purpose-only, amount-only and numbered answers. Ruble abbreviations `р`, `р.`, `рублей` are accepted in the app's BYN context; explicit foreign currencies still require clarification.
 - Six live Romashka scenario checks passed, including the exact messages from the screenshots, database operation/document persistence after approval, and cancellation without debit. Details: `romashka-validation.json`.
+
+## Shared frontend dataset
+
+- Imported frontend company, 3 accounts, 8 operations, 7 documents and reference catalogs. Screens and AI now use Supabase as their shared data source. See `FRONTEND_DATA.md`.
+- Fresh demo baselines: 148320.55 BYN, 12480 USD, 3205.40 EUR. Existing visitor spending is preserved by a one-time migration; later refreshes never reset balances.
+- Current checks: 41 local tests, build, and the live checks in `frontend-data-validation.json`.

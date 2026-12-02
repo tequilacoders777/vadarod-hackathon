@@ -11,7 +11,6 @@ import {
   GraduationCap,
   Newspaper,
 } from "lucide-react";
-import { company } from "../data/mock";
 import { useSnapshot } from "../lib/bank";
 import type { Screen } from "../types";
 
@@ -22,7 +21,7 @@ export function MoreScreen({
   go: (s: Screen) => void;
   onLogout: () => void;
 }) {
-  const { profile } = useSnapshot();
+  const { profile, catalog: { company } } = useSnapshot();
   const clientName = profile?.name ?? company.name;
   const clientUnp = profile ? profile.unp : company.unp;
   const initials = clientName

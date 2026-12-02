@@ -2,13 +2,6 @@ import { useBank, useSnapshot } from "../lib/bank";
 import { useState } from "react";
 import { ChevronRight, Copy, Send, ChevronDown, Check } from "lucide-react";
 import { PageHeader, PrimaryButton } from "../components/ui-kit";
-import {
-  eripTree,
-  chatMessages,
-  notifications,
-  exchangeRates,
-  company,
-} from "../data/mock";
 import { formatMoney } from "../lib/format";
 import type { Screen } from "../types";
 
@@ -20,7 +13,7 @@ export function AccountScreen({
   id?: string;
   go: (s: Screen) => void;
 }) {
-  const { accounts, profile } = useSnapshot();
+  const { accounts, profile, catalog: { company } } = useSnapshot();
   const acc = accounts.find((a) => a.id === id) ?? accounts[0];
   const [copied, setCopied] = useState(false);
   const rows = [
@@ -84,8 +77,7 @@ export function AccountScreen({
 
 /* ---------- Выписка ---------- */
 export function StatementScreen({ go }: { go: (s: Screen) => void }) {
-  const { documents } = useSnapshot();
-  const ops = documents.filter((d) => d.status === "Исполнен");
+  const { operations: ops } = useSnapshot();
   return (
     <div className="flex h-full flex-col bg-app screen-in">
       <PageHeader
@@ -94,7 +86,7 @@ export function StatementScreen({ go }: { go: (s: Screen) => void }) {
       />
       <div className="flex-1 overflow-y-auto no-scrollbar">
         <div className="bg-white px-4 py-3 text-[13px] text-[#7d838a]">
-          Период: 01.11.2026 — 01.12.2026
+          Период: {ops.length ? `${[...ops].sort((a,b)=>a.date.localeCompare(b.date))[0].date} — ${[...ops].sort((a,b)=>b.date.localeCompare(a.date))[0].date}` : "операций пока нет"}
         </div>
         {ops.map((d) => (
           <div
@@ -109,7 +101,7 @@ export function StatementScreen({ go }: { go: (s: Screen) => void }) {
                 {d.counterparty}
               </span>
               <span className="block text-[12px] text-[#7d838a]">
-                {d.type} · {d.date}
+                {d.purpose} · {d.date}
               </span>
             </span>
             <span className="text-[14px] font-semibold text-[#181c1d]">
@@ -261,6 +253,7 @@ export function PaymentScreen({ go }: { go: (s: Screen) => void }) {
 
 /* ---------- ЕРИП ---------- */
 export function EripScreen({ go }: { go: (s: Screen) => void }) {
+  const { catalog: { eripTree } } = useSnapshot();
   const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="flex h-full flex-col bg-app screen-in">
@@ -304,6 +297,7 @@ export function EripScreen({ go }: { go: (s: Screen) => void }) {
 
 /* ---------- Чат ---------- */
 export function ChatScreen({ go }: { go: (s: Screen) => void }) {
+  const { catalog: { chatMessages } } = useSnapshot();
   const [msg, setMsg] = useState("");
   const [list, setList] = useState(chatMessages);
   const send = () => {
@@ -371,6 +365,7 @@ export function ChatScreen({ go }: { go: (s: Screen) => void }) {
 
 /* ---------- Уведомления ---------- */
 export function NotificationsScreen({ go }: { go: (s: Screen) => void }) {
+  const { catalog: { notifications } } = useSnapshot();
   return (
     <div className="flex h-full flex-col bg-app screen-in">
       <PageHeader title="Уведомления" onBack={() => go({ name: "main" })} />
@@ -423,9 +418,11 @@ export function ContactsScreen({ go }: { go: (s: Screen) => void }) {
 
 /* ---------- Курсы валют ---------- */
 export function RatesScreen({ go }: { go: (s: Screen) => void }) {
+  const { catalog: { exchangeRates } } = useSnapshot();
   return (
     <div className="flex h-full flex-col bg-app screen-in">
       <PageHeader title="Курсы валют" onBack={() => go({ name: "more" })} />
+      <p className="px-4 py-2 text-[12px] text-[#7d838a]">Учебные курсы из демо-набора</p>
       <div className="flex-1 overflow-y-auto no-scrollbar bg-white">
         <div className="flex px-4 py-2 text-[12px] text-[#7d838a]">
           <span className="flex-1">Валюта</span>
@@ -476,7 +473,7 @@ export function RestrictionsScreen({ go }: { go: (s: Screen) => void }) {
 
 /* ---------- Профиль ---------- */
 export function ProfileScreen({ go }: { go: (s: Screen) => void }) {
-  const { profile } = useSnapshot();
+  const { profile, catalog: { company } } = useSnapshot();
   return (
     <div className="flex h-full flex-col bg-app screen-in">
       <PageHeader

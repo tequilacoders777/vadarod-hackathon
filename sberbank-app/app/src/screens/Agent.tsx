@@ -230,9 +230,9 @@ export function AgentScreen() {
               <dd>{bank.pending.bank}</dd>
               <dt className="text-[#7d838a]">Счёт списания</dt>
               <dd>
-                {bank.snapshot?.accounts.find((a) => a.favorite)?.name ??
-                  bank.snapshot?.accounts[0]?.name ??
-                  "—"}
+                {bank.pending.source_account ??
+                  bank.snapshot?.accounts.find((a) => a.currency === bank.pending?.currency)?.name ??
+                  "—"} · {bank.pending.currency}
               </dd>
               <dt className="text-[#7d838a]">Сумма</dt>
               <dd className="text-[20px] font-semibold">

@@ -15,13 +15,13 @@ import {
   ArrowUpRight,
   SlidersHorizontal,
 } from "lucide-react";
-import { banners, company } from "../data/mock";
 import type { Screen } from "../types";
 
 type OpFilter = "Все" | "Поступления" | "Списания";
 
 export function MainScreen({ go }: { go: (s: Screen) => void }) {
-  const { accounts, operations, documents, profile } = useSnapshot();
+  const { accounts, operations, documents, profile, catalog } = useSnapshot();
+  const { banners, company } = catalog;
   const clientName = profile?.name ?? company.name;
   const [activeAccount, setActiveAccount] = useState(0);
   const [copied, setCopied] = useState(false);

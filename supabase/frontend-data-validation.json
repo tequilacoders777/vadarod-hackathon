@@ -1,0 +1,13 @@
+{
+  "project": "ldnzybbqbsoholaajuct",
+  "tested_at": "2026-12-02T16:02:35.313446+00:00",
+  "passed": [
+    "All 3 accounts, 8 frontend operations and 7 frontend documents come from Supabase",
+    "AI balance matches all currencies displayed by the frontend",
+    "AI finds the same outgoing and incoming frontend operations",
+    "USD confirmation debits only USD and repeated login does not reset balances",
+    "Another visitor keeps an independent copy of the imported accounts"
+  ],
+  "count": 5,
+  "synthetic_only": true
+}
