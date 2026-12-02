@@ -1,0 +1,78 @@
+erDiagram
+  persons ||--o{ accounts : "имеет"
+  persons ||--|| business_profiles : "профиль ИП"
+  persons ||--o{ transfers : "клиент"
+  accounts ||--o{ transfers : "счёт клиента"
+  counterparties ||--o{ counterparty_accounts : "счета"
+  counterparties ||--o{ transfers : "контрагент"
+  counterparty_accounts ||--o{ transfers : "счёт контрагента"
+  transfers ||--o| transfer_confirmations : "подтверждение"
+  transfers ||--o{ fraud_checks : "антифрод"
+  transfers ||--o| transfers : "повтор платежа"
+  persons ||--o{ chat_sessions : ""
+  chat_sessions ||--o{ agent_runs : "запросы"
+  agent_runs ||--o{ agent_steps : "путь агента"
+  agent_runs ||--o{ transfers : "создал черновик"
+  agent_runs ||--o{ chat_messages : ""
+  knowledge_sources ||--o{ agent_steps : "источник"
+  persons ||--o{ scheduled_payments : "регулярные"
+  scheduled_payments ||--o{ reminders : "напоминания"
+  persons ||--o{ documents : ""
+  document_templates ||--o{ documents : ""
+  transfers ||--o{ audit_log : "события"
+  agent_steps ||--o{ audit_log : "события"
+
+  persons {
+    uuid person_id PK
+    text full_name
+    smallint birth_year
+    smallint country_code FK
+    text passport_number UK
+    text unp
+    bool is_bank_resident
+    bool is_active
+    bool is_verified
+    text phone
+  }
+  accounts {
+    uuid account_id PK
+    uuid person_id FK
+    numeric balance
+    text iban_masked
+    text status
+  }
+  counterparties {
+    uuid counterparty_id PK
+    text name
+    text unp
+    text risk_flag
+  }
+  transfers {
+    uuid transfer_id PK
+    uuid person_id FK
+    text direction
+    numeric amount
+    text purpose
+    text status
+    text error_code
+    timestamptz executed_at
+  }
+  transfer_confirmations {
+    uuid transfer_id FK
+    text decision
+    text channel
+    jsonb shown_snapshot
+  }
+  fraud_checks {
+    uuid transfer_id FK
+    numeric risk_score
+    text decision
+    jsonb triggered_rules
+  }
+  agent_steps {
+    bigint step_id PK
+    int step_no
+    text step_type
+    bool is_assumption
+    int depends_on_step
+  }
