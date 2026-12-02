@@ -1,5 +1,5 @@
 /* Минимальный service worker: network-first для HTML, cache-first для статики */
-const CACHE = "sbbol-web-v1";
+const CACHE = "finpilot-web-v2";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -17,7 +17,7 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
 
   if (req.mode === "navigate" || req.destination === "document") {
     e.respondWith(fetch(req).catch(() => caches.match(req)));

@@ -1,3 +1,4 @@
+import { useSnapshot } from "../lib/bank";
 import { useState } from "react";
 import {
   Search,
@@ -19,7 +20,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import {
-  documents,
   paymentRub,
   paymentFx,
   productFinance,
@@ -32,6 +32,7 @@ import { StatusBadge } from "../components/ui-kit";
 import type { Screen } from "../types";
 
 export function DocumentsScreen({ go }: { go: (s: Screen) => void }) {
+  const { documents } = useSnapshot();
   const [filter, setFilter] = useState("Все");
   const [query, setQuery] = useState("");
   const filters = ["Все", "На подпись", "В обработке", "Исполнен", "Черновик"];
@@ -41,13 +42,15 @@ export function DocumentsScreen({ go }: { go: (s: Screen) => void }) {
       (filter === "Все" || d.status === filter) &&
       (query === "" ||
         d.counterparty.toLowerCase().includes(query.toLowerCase()) ||
-        d.type.toLowerCase().includes(query.toLowerCase()))
+        d.type.toLowerCase().includes(query.toLowerCase())),
   );
 
   return (
     <div className="flex h-full flex-col bg-app">
       <header className="shrink-0 bg-white px-4 pb-2 pt-3">
-        <h1 className="font-display text-[20px] font-semibold text-[#181c1d]">Документы</h1>
+        <h1 className="font-display text-[20px] font-semibold text-[#181c1d]">
+          Документы
+        </h1>
         <div className="mt-3 flex items-center gap-2 rounded-xl bg-[#f2f4f7] px-3">
           <Search size={18} className="shrink-0 text-[#7d838a]" />
           <input
@@ -85,7 +88,9 @@ export function DocumentsScreen({ go }: { go: (s: Screen) => void }) {
         {list.length === 0 && (
           <div className="flex flex-col items-center px-6 pt-16 text-center">
             <FileText size={40} className="text-[#d0d7dd]" />
-            <p className="mt-3 text-[14px] text-[#7d838a]">Документы не найдены</p>
+            <p className="mt-3 text-[14px] text-[#7d838a]">
+              Документы не найдены
+            </p>
           </div>
         )}
         {list.map((d) => (
@@ -99,7 +104,9 @@ export function DocumentsScreen({ go }: { go: (s: Screen) => void }) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center justify-between gap-2">
-                <span className="truncate text-[14px] font-medium text-[#181c1d]">{d.counterparty}</span>
+                <span className="truncate text-[14px] font-medium text-[#181c1d]">
+                  {d.counterparty}
+                </span>
                 <span className="shrink-0 text-[14px] font-semibold text-[#181c1d]">
                   {formatMoney(d.amount, d.currency)}
                 </span>
@@ -131,17 +138,29 @@ const payIcons: Record<string, typeof FileText> = {
   flag: Flag,
 };
 
-function PaymentRow({ item, go }: { item: PaymentItem; go: (s: Screen) => void }) {
+function PaymentRow({
+  item,
+  go,
+}: {
+  item: PaymentItem;
+  go: (s: Screen) => void;
+}) {
   const Icon = payIcons[item.icon] ?? FileText;
   return (
     <button
-      onClick={() => go(item.to === "erip" ? { name: "erip" } : { name: "payment" })}
+      onClick={() =>
+        go(item.to === "erip" ? { name: "erip" } : { name: "payment" })
+      }
       className="flex w-full cursor-pointer items-center gap-3.5 border-b border-[#f2f4f7] px-4 py-3.5 text-left last:border-0 active:bg-[#f6fafb]"
     >
       <Icon size={24} strokeWidth={1.8} className="shrink-0 text-[#107f8c]" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-[#181c1d]">{item.title}</span>
-        {item.sub && <span className="block text-[12px] text-[#7d838a]">{item.sub}</span>}
+        <span className="block text-[15px] font-medium text-[#181c1d]">
+          {item.title}
+        </span>
+        {item.sub && (
+          <span className="block text-[12px] text-[#7d838a]">{item.sub}</span>
+        )}
       </span>
     </button>
   );
@@ -209,10 +228,17 @@ export function CreateScreen({ go }: { go: (s: Screen) => void }) {
   );
 }
 
-const groupIcons = { finance: Coins, service: BriefcaseBusiness, business: Handshake };
+const groupIcons = {
+  finance: Coins,
+  service: BriefcaseBusiness,
+  business: Handshake,
+};
 
 /* Градиентные «обложки» продуктов вместо однотонных плашек */
-const financeSkin: Record<string, { grow: string; ink: string; arrow: string }> = {
+const financeSkin: Record<
+  string,
+  { grow: string; ink: string; arrow: string }
+> = {
   deposits: {
     grow: "from-[#eafcf6] via-[#b4efdd] to-[#63cfba]",
     ink: "text-[#083835]",
@@ -235,7 +261,10 @@ const financeSkin: Record<string, { grow: string; ink: string; arrow: string }> 
   },
 };
 
-const serviceSkin: Record<string, { grow: string; ink: string; arrow: string }> = {
+const serviceSkin: Record<
+  string,
+  { grow: string; ink: string; arrow: string }
+> = {
   "new-acc": {
     grow: "from-[#eefdf4] via-[#c2f6d6] to-[#7ddda4]",
     ink: "text-[#0f3c24]",
@@ -307,7 +336,9 @@ function ProductTile({
     >
       <span className="pointer-events-none absolute -right-9 -top-10 h-28 w-28 rounded-full bg-white/35 blur-md" />
       <span className="relative z-10 flex items-start justify-between gap-2">
-        <span className={`text-[13px] font-semibold leading-4 ${ink}`}>{title}</span>
+        <span className={`text-[13px] font-semibold leading-4 ${ink}`}>
+          {title}
+        </span>
         <span
           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/50 backdrop-blur-sm ${arrow}`}
         >
@@ -420,7 +451,9 @@ export function ProductsScreen({ go }: { go: (s: Screen) => void }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[14.5px] font-semibold text-[#181c1d]">{p.title}</span>
+                  <span className="text-[14.5px] font-semibold text-[#181c1d]">
+                    {p.title}
+                  </span>
                   {p.badge && (
                     <span
                       className={`rounded-full px-2 py-[1px] text-[9px] font-semibold text-white shadow-[0_3px_8px_rgba(0,0,0,0.12)] ${
@@ -433,7 +466,9 @@ export function ProductsScreen({ go }: { go: (s: Screen) => void }) {
                     </span>
                   )}
                 </span>
-                <span className="mt-0.5 block text-[11.5px] leading-4 text-[#7d8f94]">{p.sub}</span>
+                <span className="mt-0.5 block text-[11.5px] leading-4 text-[#7d8f94]">
+                  {p.sub}
+                </span>
               </span>
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#eef7f7]/80 text-[#107f8c]/60">
                 <ChevronRight size={15} strokeWidth={2} />

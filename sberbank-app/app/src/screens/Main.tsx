@@ -1,3 +1,4 @@
+import { useSnapshot } from "../lib/bank";
 import { useRef, useState } from "react";
 import {
   Settings,
@@ -14,12 +15,13 @@ import {
   ArrowUpRight,
   SlidersHorizontal,
 } from "lucide-react";
-import { accounts, banners, company, operations } from "../data/mock";
+import { banners, company } from "../data/mock";
 import type { Screen } from "../types";
 
 type OpFilter = "Все" | "Поступления" | "Списания";
 
 export function MainScreen({ go }: { go: (s: Screen) => void }) {
+  const { accounts, operations } = useSnapshot();
   const [activeAccount, setActiveAccount] = useState(0);
   const [copied, setCopied] = useState(false);
   const [opFilter, setOpFilter] = useState<OpFilter>("Все");
@@ -40,7 +42,11 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
   };
 
   const ops = operations.filter((o) =>
-    opFilter === "Все" ? true : opFilter === "Поступления" ? o.amount > 0 : o.amount < 0
+    opFilter === "Все"
+      ? true
+      : opFilter === "Поступления"
+        ? o.amount > 0
+        : o.amount < 0,
   );
   const opDates = [...new Set(ops.map((o) => o.date))];
 
@@ -51,7 +57,8 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
         className="bg-aurora pointer-events-none absolute inset-x-0 top-0 h-[430px]"
         style={{
           maskImage: "linear-gradient(180deg, black 55%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, black 55%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(180deg, black 55%, transparent 100%)",
         }}
       />
 
@@ -97,21 +104,34 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
           }}
         >
           {accounts.map((a) => (
-            <div key={a.id} className="w-full shrink-0 snap-center px-4 pt-5 text-center">
+            <div
+              key={a.id}
+              className="w-full shrink-0 snap-center px-4 pt-5 text-center"
+            >
               <div className="text-[15px] font-medium text-[#181c1d]">
                 {a.type} счёт · {a.currency}
               </div>
-              <div className="mt-0.5 text-[14px] text-[#3f4448]">{company.holder}</div>
+              <div className="mt-0.5 text-[14px] text-[#3f4448]">
+                {company.holder}
+              </div>
               <button
                 onClick={copyNumber}
                 className="mx-auto mt-1.5 flex cursor-pointer items-center gap-1.5 text-[13px] tracking-wide text-[#5d5f5f] active:opacity-60"
               >
                 {a.number}
-                {copied ? <Check size={14} className="text-[#0e7a6f]" /> : <Copy size={14} />}
+                {copied ? (
+                  <Check size={14} className="text-[#0e7a6f]" />
+                ) : (
+                  <Copy size={14} />
+                )}
               </button>
               <div className="mt-3 font-display text-[38px] font-semibold leading-10 text-[#181c1d]">
-                {new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2 }).format(a.balance)}{" "}
-                <span className="text-[20px] font-medium text-[#7d838a]">{a.currency}</span>
+                {new Intl.NumberFormat("ru-RU", {
+                  minimumFractionDigits: 2,
+                }).format(a.balance)}{" "}
+                <span className="text-[20px] font-medium text-[#7d838a]">
+                  {a.currency}
+                </span>
               </div>
             </div>
           ))}
@@ -124,14 +144,18 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
             className="flex w-32 cursor-pointer flex-col items-center gap-1.5 rounded-2xl bg-white/60 py-3 shadow-sm backdrop-blur-md transition-transform active:scale-[0.97]"
           >
             <Share2 size={22} strokeWidth={1.8} className="text-[#181c1d]" />
-            <span className="text-[13px] font-medium text-[#181c1d]">Реквизиты</span>
+            <span className="text-[13px] font-medium text-[#181c1d]">
+              Реквизиты
+            </span>
           </button>
           <button
             onClick={() => go({ name: "statement" })}
             className="flex w-32 cursor-pointer flex-col items-center gap-1.5 rounded-2xl bg-white/60 py-3 shadow-sm backdrop-blur-md transition-transform active:scale-[0.97]"
           >
             <FileText size={22} strokeWidth={1.8} className="text-[#181c1d]" />
-            <span className="text-[13px] font-medium text-[#181c1d]">Выписка</span>
+            <span className="text-[13px] font-medium text-[#181c1d]">
+              Выписка
+            </span>
           </button>
         </div>
 
@@ -144,7 +168,9 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
                 onClick={() => scrollToAccount(i)}
                 aria-label={`Счёт ${i + 1}`}
                 className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                  i === activeAccount ? "w-5 bg-[#181c1d]" : "w-1.5 bg-[#9aa2a9]"
+                  i === activeAccount
+                    ? "w-5 bg-[#181c1d]"
+                    : "w-1.5 bg-[#9aa2a9]"
                 }`}
               />
             ))}
@@ -170,8 +196,12 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
                 <ArrowUpRight size={15} className="text-[#0e7a6f]/50" />
               </span>
               <span className="relative">
-                <span className="block text-[13.5px] font-semibold text-[#123a3d]">На подпись</span>
-                <span className="block text-[11.5px] text-[#5f8b8d]">Новых: 36</span>
+                <span className="block text-[13.5px] font-semibold text-[#123a3d]">
+                  На подпись
+                </span>
+                <span className="block text-[11.5px] text-[#5f8b8d]">
+                  Новых: 36
+                </span>
               </span>
             </button>
 
@@ -187,8 +217,12 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
                 <ArrowUpRight size={15} className="text-[#4f6fd8]/50" />
               </span>
               <span className="relative">
-                <span className="block text-[13.5px] font-semibold text-[#1d2c55]">Переписка</span>
-                <span className="block text-[11.5px] text-[#6f7fa8]">Новых: 239</span>
+                <span className="block text-[13.5px] font-semibold text-[#1d2c55]">
+                  Переписка
+                </span>
+                <span className="block text-[11.5px] text-[#6f7fa8]">
+                  Новых: 239
+                </span>
               </span>
             </button>
           </div>
@@ -268,7 +302,9 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
             <div className="mt-2">
               {opDates.map((date) => (
                 <div key={date}>
-                  <div className="pb-1 pt-3 text-[11.5px] font-medium text-[#7d838a]">{date}</div>
+                  <div className="pb-1 pt-3 text-[11.5px] font-medium text-[#7d838a]">
+                    {date}
+                  </div>
                   {ops
                     .filter((o) => o.date === date)
                     .map((o) => (
@@ -290,9 +326,9 @@ export function MainScreen({ go }: { go: (s: Screen) => void }) {
                           }`}
                         >
                           {o.amount > 0 ? "+" : "−"}
-                          {new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2 }).format(
-                            Math.abs(o.amount)
-                          )}{" "}
+                          {new Intl.NumberFormat("ru-RU", {
+                            minimumFractionDigits: 2,
+                          }).format(Math.abs(o.amount))}{" "}
                           {o.currency}
                         </span>
                       </div>

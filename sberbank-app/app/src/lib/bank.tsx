@@ -1,0 +1,141 @@
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Account, Operation, DocItem } from "../data/mock";
+import { publicSupabase } from "./public-config";
+const projectUrl=import.meta.env.VITE_SUPABASE_URL||publicSupabase.url;
+const publishableKey=import.meta.env.VITE_SUPABASE_ANON_KEY||publicSupabase.publishableKey;
+export interface Snapshot {
+  accounts: Account[];
+  operations: Operation[];
+  documents: DocItem[];
+  simulation: true;
+  pending?: Draft | null;
+}
+export interface Draft {
+  id: string;
+  recipient: string;
+  account: string;
+  bank: string;
+  amount: number;
+  currency: string;
+  purpose: string;
+  expires_at: string;
+}
+export interface BankReply {
+  status: string;
+  reply: string;
+  draft?: Draft;
+  forecast?: {
+    balance: number;
+    planned_out: number;
+    new_payment: number;
+    end: number;
+    until: string;
+    assumptions: string[];
+  };
+  snapshot?: Snapshot;
+  explanation?: unknown;
+  events?: unknown[];
+}
+let client: SupabaseClient | undefined;
+export function backendConfigured() {
+  return !!(
+    projectUrl && publishableKey
+  );
+}
+function getClient() {
+  if (!backendConfigured())
+    throw new Error(
+      "Backend ещё не подключён. Настройте Supabase для этой версии приложения.",
+    );
+  return (client ??= createClient(
+    projectUrl,
+    publishableKey,
+  ));
+}
+async function request(
+  action: string,
+  data: Record<string, unknown> = {},
+): Promise<BankReply & Partial<Snapshot>> {
+  const sb = getClient();
+  const {
+    data: { session },
+  } = await sb.auth.getSession();
+  if (!session) {
+    const { error } = await sb.auth.signInAnonymously();
+    if (error)
+      throw new Error(
+        "Не удалось открыть демо-сеанс. Проверьте анонимный вход в Supabase.",
+      );
+  }
+  const { data: result, error } = await sb.functions.invoke("finpilot", {
+    body: { action, ...data },
+  });
+  if (error || result?.error)
+    throw new Error(
+      result?.reply ||
+        "Backend недоступен. Обновите данные перед повторным подтверждением платежа.",
+    );
+  return result;
+}
+interface BankState {
+  snapshot: Snapshot | null;
+  pending: Draft | null;
+  setPending: (draft: Draft | null) => void;
+  connect: () => Promise<void>;
+  refresh: () => Promise<void>;
+  chat: (message: string) => Promise<BankReply>;
+  decide: (id: string, action: "approve" | "cancel") => Promise<BankReply>;
+  audit: () => Promise<unknown[]>;
+}
+const Context = createContext<BankState | null>(null);
+export function BankProvider({ children }: { children: ReactNode }) {
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
+    [pending, setPending] = useState<Draft | null>(null);
+  const apply = (reply: BankReply) => {
+    if (reply.snapshot) setSnapshot(reply.snapshot);
+    return reply;
+  };
+  const refresh = async () => {
+    const data = (await request("dashboard")) as unknown as Snapshot;
+    setSnapshot(data);
+    setPending(data.pending || null);
+  };
+  return (
+    <Context.Provider
+      value={{
+        snapshot,
+        pending,
+        setPending,
+        connect: refresh,
+        refresh,
+        chat: async (message) => {
+          const r = apply(await request("chat", { message }));
+          if (r.draft) setPending(r.draft);
+          if (r.status === "cancelled") setPending(null);
+          return r;
+        },
+        decide: async (id, decision) => {
+          const r = apply(
+            await request("decision", { draft_id: id, decision }),
+          );
+          setPending(null);
+          return r;
+        },
+        audit: async () => (await request("audit")).events || [],
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
+export function useBank() {
+  const ctx = useContext(Context);
+  if (!ctx) throw new Error("BankProvider required");
+  return ctx;
+}
+export function useSnapshot() {
+  const { snapshot } = useBank();
+  if (!snapshot) throw new Error("Bank session is not initialized");
+  return snapshot;
+}

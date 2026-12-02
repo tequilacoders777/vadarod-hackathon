@@ -1,3 +1,4 @@
+import { BankProvider, useBank } from "./lib/bank";
 import { useEffect, useState } from "react";
 import { BottomNav, type TabId } from "./components/BottomNav";
 import { Splash, LoginScreen } from "./screens/Auth";
@@ -23,13 +24,42 @@ import type { Screen } from "./types";
 type Phase = "splash" | "auth" | "app";
 
 const tabOf = (s: Screen): TabId =>
-  s.name === "docs" ? "docs"
-  : s.name === "create" || s.name === "payment" || s.name === "erip" ? "create"
-  : s.name === "products" ? "products"
-  : s.name === "agent" ? "agent"
-  : "main";
+  s.name === "docs"
+    ? "docs"
+    : s.name === "create" || s.name === "payment" || s.name === "erip"
+      ? "create"
+      : s.name === "products"
+        ? "products"
+        : s.name === "agent"
+          ? "agent"
+          : "main";
 
 export default function App() {
+  return (
+    <BankProvider>
+      <Application />
+    </BankProvider>
+  );
+}
+
+function Application() {
+  const bank = useBank();
+  const [connecting, setConnecting] = useState(false);
+  const [connectionError, setConnectionError] = useState("");
+  const login = async () => {
+    setConnecting(true);
+    setConnectionError("");
+    try {
+      await bank.connect();
+      setPhase("app");
+    } catch (e) {
+      setConnectionError(
+        e instanceof Error ? e.message : "Не удалось подключиться.",
+      );
+    } finally {
+      setConnecting(false);
+    }
+  };
   const [phase, setPhase] = useState<Phase>("splash");
   const [screen, setScreen] = useState<Screen>({ name: "main" });
   const [history, setHistory] = useState<Screen[]>([]);
@@ -66,23 +96,40 @@ export default function App() {
 
   const renderScreen = (s: Screen) => {
     switch (s.name) {
-      case "main": return <MainScreen go={go} />;
-      case "docs": return <DocumentsScreen go={go} />;
-      case "create": return <CreateScreen go={go} />;
-      case "products": return <ProductsScreen go={go} />;
-      case "agent": return <AgentScreen />;
-      case "more": return <MoreScreen go={go} onLogout={logout} />;
-      case "account": return <AccountScreen id={s.id} go={history.length ? back : go} />;
-      case "statement": return <StatementScreen go={history.length ? back : go} />;
-      case "payment": return <PaymentScreen go={go} />;
-      case "erip": return <EripScreen go={go} />;
-      case "chat": return <ChatScreen go={history.length ? back : go} />;
-      case "notifications": return <NotificationsScreen go={history.length ? back : go} />;
-      case "contacts": return <ContactsScreen go={history.length ? back : go} />;
-      case "rates": return <RatesScreen go={history.length ? back : go} />;
-      case "restrictions": return <RestrictionsScreen go={history.length ? back : go} />;
-      case "profile": return <ProfileScreen go={history.length ? back : go} />;
-      case "settings": return <SettingsScreen go={history.length ? back : go} />;
+      case "main":
+        return <MainScreen go={go} />;
+      case "docs":
+        return <DocumentsScreen go={go} />;
+      case "create":
+        return <CreateScreen go={go} />;
+      case "products":
+        return <ProductsScreen go={go} />;
+      case "agent":
+        return <AgentScreen />;
+      case "more":
+        return <MoreScreen go={go} onLogout={logout} />;
+      case "account":
+        return <AccountScreen id={s.id} go={history.length ? back : go} />;
+      case "statement":
+        return <StatementScreen go={history.length ? back : go} />;
+      case "payment":
+        return <PaymentScreen go={go} />;
+      case "erip":
+        return <EripScreen go={go} />;
+      case "chat":
+        return <ChatScreen go={history.length ? back : go} />;
+      case "notifications":
+        return <NotificationsScreen go={history.length ? back : go} />;
+      case "contacts":
+        return <ContactsScreen go={history.length ? back : go} />;
+      case "rates":
+        return <RatesScreen go={history.length ? back : go} />;
+      case "restrictions":
+        return <RestrictionsScreen go={history.length ? back : go} />;
+      case "profile":
+        return <ProfileScreen go={history.length ? back : go} />;
+      case "settings":
+        return <SettingsScreen go={history.length ? back : go} />;
     }
   };
 
@@ -95,7 +142,11 @@ export default function App() {
       )}
       {phase === "auth" && (
         <div className="flex min-h-dvh flex-col">
-          <LoginScreen onLogin={() => setPhase("app")} />
+          <LoginScreen
+            onLogin={login}
+            connecting={connecting}
+            error={connectionError}
+          />
         </div>
       )}
       {phase === "app" && (

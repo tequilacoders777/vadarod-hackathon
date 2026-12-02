@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+const root=new URL('../../../',import.meta.url);
+const db=new PGlite();
+await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');
+let initial=await readFile(new URL('supabase/migrations/202612020001_bank_core.sql',root),'utf8');
+initial=initial.replace("('local','private_contour','external_api')","('local','private_contour')");
+await db.exec(initial);
+const source=await readFile(new URL('bd/script2bank_core.sql',root),'utf8');
+await db.exec(source.slice(source.indexOf('-- ---- Демо-сценарий из ТЗ:'),source.indexOf('-- Права на то, что создано выше')));
+const baseline=(await db.query('SELECT count(*)::int AS n FROM core.transfers')).rows[0].n;
+assert.equal(baseline,41);
+const balances=(await db.query('SELECT account_id,balance FROM core.accounts ORDER BY account_id')).rows;
+await db.exec(await readFile(new URL('supabase/adapters/existing-bank.sql',root),'utf8'));
+await test('Adapter preserves every provided transfer and account balance',async()=>{assert.equal((await db.query('SELECT count(*)::int AS n FROM core.transfers')).rows[0].n,baseline);assert.deepEqual((await db.query('SELECT account_id,balance FROM core.accounts ORDER BY account_id')).rows,balances);});
+await test('A visitor starts with the actual source account balance',async()=>{
+ const id='12345678-1234-4234-8234-123456789abc';await db.query('INSERT INTO auth.users VALUES($1)',[id]);
+ const a=(await db.query("SELECT public.finpilot_api($1,'dashboard','{}') AS r",[id])).rows[0].r;
+ assert.equal(a.accounts[0].balance,Number(balances[0].balance));
+ const r=(await db.query("SELECT public.finpilot_api($1,'apply_plan',$2) AS r",[id,JSON.stringify({message:'Какой баланс?',model:'openai/gpt-4.1-mini',plan:{intent:'balance',peer:'',amount:null,purpose:null}})])).rows[0].r;
+ assert.equal(r.status,'ok');
+});
+await test('Privileged wrapper remains unavailable to browser roles',async()=>{await db.exec('SET ROLE authenticated');await assert.rejects(db.query("SELECT public.finpilot_api('12345678-1234-4234-8234-123456789abc','dashboard','{}')"));await db.exec('RESET ROLE');});
+await db.close();

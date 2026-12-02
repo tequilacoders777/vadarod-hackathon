@@ -1,0 +1,4 @@
+project_id = "vadarod-hackathon"
+[functions.finpilot]
+verify_jwt = false
+# JWT validated via auth.getUser inside the handler; never trust client-supplied user_id.

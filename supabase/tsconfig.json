@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","lib":["ES2022","DOM"],"strict":true,"noEmit":true,"allowImportingTsExtensions":true,"skipLibCheck":true,"baseUrl":"..","paths":{"npm:@supabase/supabase-js@2.120.0":["sberbank-app/app/node_modules/@supabase/supabase-js/dist/index.d.mts"]}},"include":["functions/**/*.ts","edge-globals.d.ts"]}
