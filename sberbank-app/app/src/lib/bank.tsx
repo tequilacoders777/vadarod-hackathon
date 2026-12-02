@@ -63,26 +63,63 @@ async function request(
   action: string,
   data: Record<string, unknown> = {},
 ): Promise<BankReply & Partial<Snapshot>> {
+  console.log('[Bank] Request:', { action, data, projectUrl, hasKey: !!publishableKey });
+  
   const sb = getClient();
-  const {
-    data: { session },
-  } = await sb.auth.getSession();
-  if (!session) {
-    const { error } = await sb.auth.signInAnonymously();
-    if (error)
+  
+  try {
+    console.log('[Bank] Getting session...');
+    const {
+      data: { session },
+      error: sessionError,
+    } = await sb.auth.getSession();
+    
+    if (sessionError) {
+      console.error('[Bank] Session error:', sessionError);
+      throw new Error("Ошибка сессии: " + sessionError.message);
+    }
+    
+    console.log('[Bank] Session:', session ? 'exists' : 'null');
+    
+    if (!session) {
+      console.log('[Bank] Signing in anonymously...');
+      const { data: authData, error: authError } = await sb.auth.signInAnonymously();
+      
+      if (authError) {
+        console.error('[Bank] Anonymous auth error:', authError);
+        throw new Error(
+          "Не удалось открыть демо-сеанс: " + authError.message,
+        );
+      }
+      
+      console.log('[Bank] Anonymous auth success:', authData?.user?.id);
+    }
+    
+    console.log('[Bank] Calling Edge Function finpilot...');
+    const { data: result, error: fnError } = await sb.functions.invoke("finpilot", {
+      body: { action, ...data },
+    });
+    
+    if (fnError) {
+      console.error('[Bank] Edge Function error:', fnError);
       throw new Error(
-        "Не удалось открыть демо-сеанс. Проверьте анонимный вход в Supabase.",
+        "Edge Function ошибка: " + fnError.message,
       );
+    }
+    
+    if (result?.error) {
+      console.error('[Bank] Result error:', result.error);
+      throw new Error(
+        result.reply || "Backend вернул ошибку: " + result.error,
+      );
+    }
+    
+    console.log('[Bank] Success:', result?.status);
+    return result;
+  } catch (e) {
+    console.error('[Bank] Request failed:', e);
+    throw e;
   }
-  const { data: result, error } = await sb.functions.invoke("finpilot", {
-    body: { action, ...data },
-  });
-  if (error || result?.error)
-    throw new Error(
-      result?.reply ||
-        "Backend недоступен. Обновите данные перед повторным подтверждением платежа.",
-    );
-  return result;
 }
 interface BankState {
   snapshot: Snapshot | null;
@@ -98,8 +135,15 @@ const Context = createContext<BankState | null>(null);
 export function BankProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
     [pending, setPending] = useState<Draft | null>(null);
-  const apply = (reply: BankReply) => {
-    if (reply.snapshot) setSnapshot(reply.snapshot);
+  const apply = (reply: BankReply & Partial<Snapshot>) => {
+    // Для apply_plan/decision: snapshot обёрнут в поле reply.snapshot
+    if (reply.snapshot) {
+      setSnapshot(reply.snapshot);
+    }
+    // Для dashboard: RPC возвращает snapshot как корневой объект (accounts, profile...)
+    else if ((reply as Partial<Snapshot>).accounts) {
+      setSnapshot(reply as unknown as Snapshot);
+    }
     return reply;
   };
   const refresh = async () => {
